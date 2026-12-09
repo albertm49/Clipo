@@ -1,0 +1,234 @@
+import AppKit
+import CryptoKit
+import Observation
+
+/// Historial + pins, persistit en local a ~/Library/Application Support/Clipo/.
+/// - history.json: metadades i textos
+/// - images/<uuid>.png: imatges
+@MainActor
+@Observable
+final class HistoryStore {
+
+    /// Ordenats del més recent al més antic.
+    private(set) var items: [ClipItem] = []
+
+    @ObservationIgnored private let fileURL: URL
+    @ObservationIgnored let imagesDirectory: URL
+    @ObservationIgnored private var saveTask: Task<Void, Never>?
+
+    init(directory: URL? = nil) {
+        let base = directory ?? FileManager.default
+            .urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+            .appendingPathComponent("Clipo", isDirectory: true)
+        fileURL = base.appendingPathComponent("history.json")
+        imagesDirectory = base.appendingPathComponent("images", isDirectory: true)
+        try? FileManager.default.createDirectory(at: imagesDirectory, withIntermediateDirectories: true)
+        load()
+    }
+
+    private var maxItems: Int {
+        max(10, UserDefaults.standard.integer(forKey: Prefs.maxItems))
+    }
+
+    // MARK: - Afegir
+
+    func addText(_ text: String, source: NSRunningApplication?) {
+        let hash = Self.sha256(Data(text.utf8))
+        if bumpIfExists(hash: hash, source: source) { return }
+        insert(ClipItem(
+            kind: ContentClassifier.classify(text),
+            text: text,
+            contentHash: hash,
+            sourceAppName: source?.localizedName,
+            sourceBundleID: source?.bundleIdentifier
+        ))
+    }
+
+    func addImage(_ png: Data, source: NSRunningApplication?) {
+        let hash = Self.sha256(png)
+        if bumpIfExists(hash: hash, source: source) { return }
+
+        let id = UUID()
+        let fileName = "\(id.uuidString).png"
+        do {
+            try png.write(to: imagesDirectory.appendingPathComponent(fileName), options: .atomic)
+        } catch {
+            NSLog("Clipo: no s'ha pogut desar la imatge: \(error)")
+            return
+        }
+        let size = NSBitmapImageRep(data: png).map { CGSize(width: $0.pixelsWide, height: $0.pixelsHigh) }
+        insert(ClipItem(
+            id: id,
+            kind: .image,
+            imageFile: fileName,
+            imagePixelSize: size,
+            contentHash: hash,
+            sourceAppName: source?.localizedName,
+            sourceBundleID: source?.bundleIdentifier
+        ))
+    }
+
+    /// Duplicat consecutiu → s'ignora. Duplicat més antic → puja a dalt de tot (sense duplicar-lo).
+    private func bumpIfExists(hash: String, source: NSRunningApplication?) -> Bool {
+        guard let index = items.firstIndex(where: { $0.contentHash == hash }) else { return false }
+        if index == 0 { return true }
+        var existing = items.remove(at: index)
+        existing.createdAt = .now
+        if let source {
+            existing.sourceAppName = source.localizedName
+            existing.sourceBundleID = source.bundleIdentifier
+        }
+        items.insert(existing, at: 0)
+        scheduleSave()
+        return true
+    }
+
+    private func insert(_ item: ClipItem) {
+        items.insert(item, at: 0)
+        applyLimit()
+        scheduleSave()
+    }
+
+    // MARK: - Accions
+
+    /// Marca l'element com a usat ara mateix (puja a dalt de tot).
+    func touch(_ id: UUID) {
+        guard let index = items.firstIndex(where: { $0.id == id }), index != 0 else { return }
+        var item = items.remove(at: index)
+        item.createdAt = .now
+        items.insert(item, at: 0)
+        scheduleSave()
+    }
+
+    func togglePin(_ id: UUID) {
+        guard let index = items.firstIndex(where: { $0.id == id }) else { return }
+        items[index].pinned.toggle()
+        applyLimit()
+        scheduleSave()
+    }
+
+    func delete(_ id: UUID) {
+        guard let index = items.firstIndex(where: { $0.id == id }) else { return }
+        removeFiles(for: items.remove(at: index))
+        scheduleSave()
+    }
+
+    func clear(keepPinned: Bool) {
+        let removed = items.filter { !keepPinned || !$0.pinned }
+        removed.forEach(removeFiles)
+        items.removeAll { !keepPinned || !$0.pinned }
+        scheduleSave()
+    }
+
+    /// Esborra elements de text que semblin secrets (inclosos els fixats). Retorna quants.
+    @discardableResult
+    func removeSensitive() -> Int {
+        let before = items.count
+        items.removeAll { item in
+            guard let text = item.text else { return false }
+            return SecretDetector.looksSensitive(text)
+        }
+        scheduleSave()
+        return before - items.count
+    }
+
+    /// Manté tots els fixats + els N no fixats més recents.
+    func applyLimit() {
+        var unpinnedSeen = 0
+        var kept: [ClipItem] = []
+        for item in items {
+            if item.pinned {
+                kept.append(item)
+            } else if unpinnedSeen < maxItems {
+                unpinnedSeen += 1
+                kept.append(item)
+            } else {
+                removeFiles(for: item)
+            }
+        }
+        if kept.count != items.count {
+            items = kept
+            scheduleSave()
+        }
+    }
+
+    /// Esborra els elements no fixats més antics que el període de retenció. Retorna quants.
+    @discardableResult
+    func removeExpired(now: Date = .now) -> Int {
+        let days = UserDefaults.standard.integer(forKey: Prefs.retentionDays)
+        guard days > 0 else { return 0 }
+        let cutoff = now.addingTimeInterval(-Double(days) * 86_400)
+        let expired = items.filter { !$0.pinned && $0.createdAt < cutoff }
+        guard !expired.isEmpty else { return 0 }
+        expired.forEach(removeFiles)
+        items.removeAll { !$0.pinned && $0.createdAt < cutoff }
+        scheduleSave()
+        return expired.count
+    }
+
+    /// Substitueix l'historial (només per al mode demo).
+    func replaceAll(with newItems: [ClipItem]) {
+        items = newItems.sorted { $0.pinned && !$1.pinned || ($0.pinned == $1.pinned && $0.createdAt > $1.createdAt) }
+    }
+
+    func imageURL(for item: ClipItem) -> URL? {
+        item.imageFile.map { imagesDirectory.appendingPathComponent($0) }
+    }
+
+    // MARK: - Persistència
+
+    private func removeFiles(for item: ClipItem) {
+        guard let url = imageURL(for: item) else { return }
+        try? FileManager.default.removeItem(at: url)
+        ThumbnailCache.shared.evict(url)
+    }
+
+    private func load() {
+        guard let data = try? Data(contentsOf: fileURL) else { return }
+        do {
+            items = try JSONDecoder.clipo.decode([ClipItem].self, from: data)
+                .sorted { $0.createdAt > $1.createdAt }
+        } catch {
+            NSLog("Clipo: historial il·legible, es comença de zero: \(error)")
+        }
+    }
+
+    /// Desa amb debounce: diverses operacions seguides → una sola escriptura.
+    private func scheduleSave() {
+        saveTask?.cancel()
+        saveTask = Task { [weak self] in
+            try? await Task.sleep(for: .milliseconds(400))
+            guard !Task.isCancelled else { return }
+            self?.saveNow()
+        }
+    }
+
+    func saveNow() {
+        do {
+            let data = try JSONEncoder.clipo.encode(items)
+            try data.write(to: fileURL, options: [.atomic, .completeFileProtection])
+        } catch {
+            NSLog("Clipo: error desant l'historial: \(error)")
+        }
+    }
+
+    private static func sha256(_ data: Data) -> String {
+        SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
+    }
+}
+
+private extension JSONEncoder {
+    static let clipo: JSONEncoder = {
+        let e = JSONEncoder()
+        e.dateEncodingStrategy = .iso8601
+        return e
+    }()
+}
+
+private extension JSONDecoder {
+    static let clipo: JSONDecoder = {
+        let d = JSONDecoder()
+        d.dateDecodingStrategy = .iso8601
+        return d
+    }()
+}

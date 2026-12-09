@@ -1,0 +1,188 @@
+import SwiftUI
+
+/// Fila d'un element: miniatura/icona · vista prèvia + metadades · accions.
+struct ClipRow: View {
+    let item: ClipItem
+    let shortcutIndex: Int?
+    let isSelected: Bool
+    let imageURL: URL?
+    var onActivate: () -> Void
+    var onTogglePin: () -> Void
+    var onDelete: () -> Void
+    var onSaveImage: () -> Void = {}
+
+    @State private var isHovering = false
+
+    var body: some View {
+        HStack(spacing: 12) {
+            LeadingTile(item: item, imageURL: imageURL)
+
+            VStack(alignment: .leading, spacing: 3) {
+                Text(item.previewText)
+                    .font(item.kind == .code
+                          ? .system(size: 12.5, design: .monospaced)
+                          : .system(size: 13))
+                    .foregroundStyle(.primary)
+                    .lineLimit(2)
+                    .truncationMode(.tail)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+
+                metadata
+            }
+
+            trailing
+        }
+        .padding(.horizontal, 10)
+        .padding(.vertical, 8)
+        .background(
+            RoundedRectangle(cornerRadius: Theme.rowRadius, style: .continuous)
+                .fill(isSelected ? Theme.selectedFill : (isHovering ? Theme.hoverFill : .clear))
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: Theme.rowRadius, style: .continuous)
+                .strokeBorder(isSelected ? Theme.selectedStroke : .clear, lineWidth: 1)
+        )
+        .contentShape(RoundedRectangle(cornerRadius: Theme.rowRadius, style: .continuous))
+        .onHover { hovering in
+            withAnimation(Theme.quick) { isHovering = hovering }
+        }
+        .onTapGesture(perform: onActivate)
+        .modifier(ImageDrag(item: item, imageURL: imageURL))
+        .help(item.kind == .image ? "Imatge" : String((item.text ?? "").prefix(600)))
+        .contextMenu {
+            Button("Enganxa", action: onActivate)
+            Button(item.pinned ? "Desfixa" : "Fixa", action: onTogglePin)
+            if item.kind == .image {
+                Button("Desa a Descàrregues", action: onSaveImage)
+            }
+            Divider()
+            Button("Esborra", role: .destructive, action: onDelete)
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel("\(item.kind.label): \(item.previewText)")
+        .accessibilityHint("Prem Retorn per enganxar")
+        .accessibilityAddTraits(isSelected ? [.isSelected, .isButton] : .isButton)
+    }
+
+    private var metadata: some View {
+        HStack(spacing: 5) {
+            // El tipus va amb text + color (mai només color).
+            Text(item.kind.label)
+                .fontWeight(.medium)
+                .foregroundStyle(item.kind.tint)
+            if item.kind == .color, let rgb = HexColor.rgbString(item.text ?? "") {
+                dot
+                Text(rgb).monospacedDigit()
+            }
+            if let app = item.sourceAppName {
+                dot
+                Text(app).lineLimit(1)
+            }
+            dot
+            Text(item.createdAt, format: .relative(presentation: .named))
+                .lineLimit(1)
+        }
+        .font(.system(size: 11))
+        .foregroundStyle(.secondary)
+    }
+
+    private var dot: some View {
+        Text("·").foregroundStyle(.tertiary)
+    }
+
+    @ViewBuilder
+    private var trailing: some View {
+        HStack(spacing: 6) {
+            if isHovering || isSelected || item.pinned {
+                Button(action: onTogglePin) {
+                    Image(systemName: item.pinned ? "pin.fill" : "pin")
+                        .font(.system(size: 12, weight: .medium))
+                        .foregroundStyle(item.pinned ? Color.orange : Color.secondary)
+                        .rotationEffect(.degrees(45))
+                        .frame(width: 26, height: 26)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .help(item.pinned ? "Desfixa (⌘P)" : "Fixa (⌘P)")
+                .accessibilityLabel(item.pinned ? "Desfixa" : "Fixa")
+                .transition(.opacity)
+            }
+            if let shortcutIndex {
+                Text("⌘\(shortcutIndex)")
+                    .font(.system(size: 11, weight: .medium, design: .rounded))
+                    .foregroundStyle(.tertiary)
+                    .frame(width: 26, alignment: .trailing)
+                    .accessibilityHidden(true)
+            }
+        }
+    }
+}
+
+/// Les imatges es poden arrossegar com a fitxer PNG (a una web, al Finder, a un correu…).
+private struct ImageDrag: ViewModifier {
+    let item: ClipItem
+    let imageURL: URL?
+
+    func body(content: Content) -> some View {
+        if item.kind == .image, let imageURL {
+            content.onDrag {
+                guard let file = ImageExporter.dragFile(for: item, source: imageURL),
+                      let provider = NSItemProvider(contentsOf: file) else { return NSItemProvider() }
+                provider.suggestedName = file.deletingPathExtension().lastPathComponent
+                return provider
+            } preview: {
+                if let thumb = ThumbnailCache.shared.thumbnail(for: imageURL) {
+                    Image(nsImage: thumb)
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: 96, height: 96)
+                        .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+                }
+            }
+        } else {
+            content
+        }
+    }
+}
+
+/// Quadrat a l'esquerra: mostra de color, miniatura d'imatge o icona del tipus.
+private struct LeadingTile: View {
+    let item: ClipItem
+    let imageURL: URL?
+
+    var body: some View {
+        let shape = RoundedRectangle(cornerRadius: Theme.tileRadius, style: .continuous)
+        Group {
+            switch item.kind {
+            case .color:
+                shape.fill(Color(hex: item.text ?? "") ?? .gray)
+                    .overlay(shape.strokeBorder(Color.primary.opacity(0.15), lineWidth: 1))
+            case .image:
+                if let imageURL, let thumb = ThumbnailCache.shared.thumbnail(for: imageURL) {
+                    Image(nsImage: thumb)
+                        .resizable()
+                        .interpolation(.medium)
+                        .scaledToFill()
+                        .frame(width: Theme.tileSize, height: Theme.tileSize)
+                        .clipShape(shape)
+                        .overlay(shape.strokeBorder(Color.primary.opacity(0.1), lineWidth: 1))
+                } else {
+                    iconTile(shape)
+                }
+            default:
+                iconTile(shape)
+            }
+        }
+        .frame(width: Theme.tileSize, height: Theme.tileSize)
+        .accessibilityHidden(true)
+    }
+
+    private func iconTile(_ shape: RoundedRectangle) -> some View {
+        shape.fill(item.kind.tint.opacity(0.14))
+            .overlay(
+                Image(systemName: item.kind.symbol)
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(item.kind.tint)
+            )
+    }
+}

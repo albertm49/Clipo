@@ -1,0 +1,119 @@
+<p align="center">
+  <img src="docs/logo.png" width="160" alt="Logo de Clipo">
+</p>
+
+<h1 align="center">Clipo</h1>
+
+<p align="center">
+  <b>Un gestor del porta-retalls per a macOS: lleuger, privat i pensat per al teclat.</b><br>
+  <sub>A lightweight, private, keyboard-first clipboard manager for macOS (UI in Catalan).</sub>
+</p>
+
+<p align="center">
+  <img src="docs/panell.png" width="620" alt="El panell de Clipo amb l'historial del porta-retalls">
+</p>
+
+## Què és
+
+Cada cop que copies alguna cosa (⌘C), el Mac oblida el que tenies copiat abans. **Clipo ho recorda.**
+Viu a la barra de menú i guarda un historial del que copies: textos, enllaços, codi, colors i imatges.
+Prems **⌘⇧V**, tries l'element i el tornes a tenir a punt per enganxar.
+
+- **Tot en local.** L'historial no surt mai del teu Mac: no hi ha comptes, ni núvol, ni analítiques.
+- **Ràpid amb el teclat.** S'obre amb una drecera, cerques escrivint i enganxes amb Retorn o ⌘1…⌘9.
+- **Entén el que copies.** Detecta si és un enllaç, codi, un color (`#5B6BFF`) o una imatge i ho mostra amb icona, mostra de color o miniatura.
+- **Respecta les contrasenyes.** No desa el que els gestors de contrasenyes marquen com a confidencial, i pot ignorar textos que semblin claus o tokens.
+- **No acumula.** Esborra sol els elements de més de 2 dies (configurable). El que fixes 📌 es queda.
+
+## Com funciona
+
+1. **Copia com sempre.** Clipo vigila el porta-retalls i afegeix cada element nou a dalt de tot de la llista. Si copies una cosa que ja hi era, la puja a dalt en lloc de duplicar-la.
+2. **Obre el panell amb ⌘⇧V** des de qualsevol app. Surt al centre de la pantalla, com Spotlight.
+3. **Busca o filtra.** Escriu per cercar, o filtra per tipus: Fixats, Text, Enllaços, Codi, Colors, Imatges.
+4. **Tria i enganxa.** Retorn copia l'element. Després el poses on vulguis amb ⌘V. Si actives *Enganxa automàticament*, Clipo ho enganxa directament a l'app on eres.
+
+### Imatges
+
+Les captures de pantalla i les imatges que copies també es guarden. Per fer-les servir:
+
+- **Enganxa-les** amb ⌘V a xats, correus, Notes, Pages… (on s'accepten imatges enganxades).
+- **Arrossega-les** des del panell fins a una web, el Finder o un correu: arriben com un fitxer `.png`.
+- **Desa-les a Descàrregues** amb **⌘S** (o clic dret → *Desa a Descàrregues*), per pujar-les a webs que et demanen *Tria un fitxer*.
+
+### Dreceres
+
+| Tecla | Acció |
+|---|---|
+| ⌘⇧V | Obre / tanca el panell (des de qualsevol app) |
+| ↑ ↓ | Navega per la llista |
+| ↩ | Copia (o enganxa, si l'auto-enganxat està actiu) |
+| ⌘1 … ⌘9 | Enganxa l'element número N |
+| ⌘P | Fixa / desfixa |
+| ⌘S | Desa la imatge seleccionada a Descàrregues |
+| ⌘⌫ | Esborra l'element |
+| esc | Esborra la cerca, o tanca el panell |
+
+### Configuració
+
+Des de la icona de la barra de menú → *Configuració…*:
+
+- Obrir Clipo en iniciar la sessió
+- Pausar la captura
+- Nombre màxim d'elements (25 – 500)
+- Esborrar automàticament després d'1, 2, 7 o 30 dies (o mai)
+- Enganxar automàticament (demana el permís d'Accessibilitat)
+- Ignorar possibles contrasenyes i claus, i esborrar les que ja s'hagin desat
+
+## Instal·lació
+
+Clipo encara no es distribueix ja compilat: cal compilar-lo. Requisits: **macOS 14 o posterior** i **Xcode 15+** (o les Command Line Tools amb Swift 5.10+).
+
+```bash
+git clone https://github.com/albertm49/Clipo.git
+cd Clipo
+./scripts/install.sh      # compila, el copia a /Applications i l'obre
+```
+
+L'app es firma *ad-hoc* (sense compte de desenvolupador d'Apple). Si fas servir l'auto-enganxat, és possible que macOS et torni a demanar el permís d'Accessibilitat després de cada recompilació.
+
+## On es guarden les dades
+
+Tot és a `~/Library/Application Support/Clipo/`:
+
+- `history.json`: els textos i les dades de cada element (desat amb la protecció de fitxers de macOS)
+- `images/`: les imatges, una per fitxer `.png`
+
+Per començar de zero, tanca Clipo i esborra aquesta carpeta.
+
+## Truc: captures directes al porta-retalls
+
+Clipo és encara més útil si les captures de pantalla (⌘⇧3 / ⌘⇧4) van directament al porta-retalls en lloc de crear fitxers a l'Escriptori:
+
+```bash
+defaults write com.apple.screencapture target clipboard && killall SystemUIServer
+```
+
+Per tornar com estava: `./scripts/restaura-captures.sh` (o ⌘⇧5 → Opcions → Desa a: Escriptori).
+
+## Desenvolupament
+
+```bash
+swift build                          # compila
+swift test                           # tests del classificador i del detector de secrets
+./scripts/build-app.sh               # genera build/Clipo.app
+open build/Clipo.app --args --show   # obre el panell en arrencar
+open -n build/Clipo.app --args --demo --show   # historial d'exemple (per a captures)
+swift scripts/make-icon.swift        # regenera el logo i la icona de l'app
+```
+
+```
+Sources/Clipo/
+├── App/        ClipoApp (barra de menú + Configuració), AppModel (orquestrador), DemoData
+├── Core/       ClipItem, ContentClassifier, SecretDetector, Preferences
+├── Services/   PasteboardMonitor, HistoryStore, HotKeyManager, PasteService,
+│               ImageExporter, ThumbnailCache, LoginItem
+└── UI/         FloatingPanel, PanelController, PanelViewModel, ClipboardView, ClipRow,
+                MenuBarContent, SettingsView, Theme
+```
+
+Fet amb Swift, SwiftUI i AppKit, sense dependències externes.
