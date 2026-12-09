@@ -10,8 +10,39 @@
 </p>
 
 <p align="center">
+  <a href="#english">English</a> · <a href="#què-és">Català</a>
+</p>
+
+<p align="center">
   <img src="docs/panell.png" width="620" alt="El panell de Clipo amb l'historial del porta-retalls">
 </p>
+
+## English
+
+Every time you copy something (⌘C), your Mac forgets whatever you had copied before. **Clipo remembers it.**
+
+Clipo is a small menu bar app that keeps a history of everything you copy: text, links, code, colours and images. Press **⌘⇧V** from any app, pick an item, and it's back on your clipboard, ready to paste.
+
+- **Private by design.** Your history never leaves your Mac: no accounts, no cloud, no analytics.
+- **Keyboard-first.** Open it with a shortcut, type to search, paste with Return or ⌘1…⌘9.
+- **Understands what you copy.** Links, code, colours (`#5B6BFF`) and images are detected and shown with an icon, colour swatch or thumbnail.
+- **Respects your passwords.** Items that password managers mark as confidential are never saved, and text that looks like a key or token can be skipped.
+- **Doesn't pile up.** Items older than 2 days are deleted automatically (configurable). Pinned items 📌 stay.
+- **Images, your way.** Paste them, drag them straight into a website or Finder as a `.png`, or save them to Downloads with ⌘S.
+
+**How it works:** Clipo watches the clipboard and adds each new item to the top of the list (copying something again moves it up instead of duplicating it). ⌘⇧V opens a Spotlight-style panel; filter by type or search, then press Return to copy the item, or turn on *auto-paste* to paste it straight into the app you were using. Everything is stored in `~/Library/Application Support/Clipo/`.
+
+**Install** (macOS 14+, Xcode 15+ or Swift 5.10+ command line tools):
+
+```bash
+git clone https://github.com/albertm49/Clipo.git
+cd Clipo
+./scripts/install.sh      # builds, copies it to /Applications and opens it
+```
+
+The interface is currently in Catalan. Built with Swift, SwiftUI and AppKit, with no external dependencies. Released under the [MIT License](LICENSE).
+
+---
 
 ## Què és
 
@@ -117,3 +148,7 @@ Sources/Clipo/
 ```
 
 Fet amb Swift, SwiftUI i AppKit, sense dependències externes.
+
+## Llicència
+
+[MIT](LICENSE): pots fer servir, modificar i distribuir Clipo lliurement, mantenint l'avís de copyright.
