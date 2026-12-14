@@ -32,19 +32,19 @@ final class HistoryStore {
 
     // MARK: - Afegir
 
-    func addText(_ text: String, source: NSRunningApplication?) {
+    func addText(_ text: String, source: ClipSource?) {
         let hash = Self.sha256(Data(text.utf8))
         if bumpIfExists(hash: hash, source: source) { return }
         insert(ClipItem(
             kind: ContentClassifier.classify(text),
             text: text,
             contentHash: hash,
-            sourceAppName: source?.localizedName,
-            sourceBundleID: source?.bundleIdentifier
+            sourceAppName: source?.name,
+            sourceBundleID: source?.bundleID
         ))
     }
 
-    func addImage(_ png: Data, source: NSRunningApplication?) {
+    func addImage(_ png: Data, source: ClipSource?) {
         let hash = Self.sha256(png)
         if bumpIfExists(hash: hash, source: source) { return }
 
@@ -63,20 +63,20 @@ final class HistoryStore {
             imageFile: fileName,
             imagePixelSize: size,
             contentHash: hash,
-            sourceAppName: source?.localizedName,
-            sourceBundleID: source?.bundleIdentifier
+            sourceAppName: source?.name,
+            sourceBundleID: source?.bundleID
         ))
     }
 
     /// Duplicat consecutiu → s'ignora. Duplicat més antic → puja a dalt de tot (sense duplicar-lo).
-    private func bumpIfExists(hash: String, source: NSRunningApplication?) -> Bool {
+    private func bumpIfExists(hash: String, source: ClipSource?) -> Bool {
         guard let index = items.firstIndex(where: { $0.contentHash == hash }) else { return false }
         if index == 0 { return true }
         var existing = items.remove(at: index)
         existing.createdAt = .now
         if let source {
-            existing.sourceAppName = source.localizedName
-            existing.sourceBundleID = source.bundleIdentifier
+            existing.sourceAppName = source.name
+            existing.sourceBundleID = source.bundleID
         }
         items.insert(existing, at: 0)
         scheduleSave()

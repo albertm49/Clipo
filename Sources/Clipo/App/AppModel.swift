@@ -73,7 +73,7 @@ final class AppModel {
 
     private func handle(_ capture: PasteboardMonitor.Capture) {
         // No desem res que vingui de la pròpia app.
-        if capture.sourceApp?.bundleIdentifier == Bundle.main.bundleIdentifier,
+        if capture.source?.bundleID == Bundle.main.bundleIdentifier,
            Bundle.main.bundleIdentifier != nil { return }
 
         switch capture.payload {
@@ -81,9 +81,9 @@ final class AppModel {
             if UserDefaults.standard.bool(forKey: Prefs.skipSecrets), SecretDetector.looksSensitive(text) {
                 return
             }
-            store.addText(text, source: capture.sourceApp)
+            store.addText(text, source: capture.source)
         case .image(let png):
-            store.addImage(png, source: capture.sourceApp)
+            store.addImage(png, source: capture.source)
         }
     }
 

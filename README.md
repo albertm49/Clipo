@@ -28,6 +28,7 @@ Clipo is a small menu bar app that keeps a history of everything you copy: text,
 - **Understands what you copy.** Links, code, colours (`#5B6BFF`) and images are detected and shown with an icon, colour swatch or thumbnail.
 - **Respects your passwords.** Items that password managers mark as confidential are never saved, and text that looks like a key or token can be skipped.
 - **Doesn't pile up.** Items older than 2 days are deleted automatically (configurable). Pinned items 📌 stay.
+- **Works with your iPhone.** Things you copy on your iPhone or iPad arrive through Apple's Universal Clipboard and are saved too, marked as *iPhone o iPad*.
 - **Images, your way.** Paste them, drag them straight into a website or Finder as a `.png`, or save them to Downloads with ⌘S.
 
 **How it works:** Clipo watches the clipboard and adds each new item to the top of the list (copying something again moves it up instead of duplicating it). ⌘⇧V opens a Spotlight-style panel; filter by type or search, then press Return to copy the item, or turn on *auto-paste* to paste it straight into the app you were using. Everything is stored in `~/Library/Application Support/Clipo/`.
@@ -70,6 +71,19 @@ Les captures de pantalla i les imatges que copies també es guarden. Per fer-les
 - **Enganxa-les** amb ⌘V a xats, correus, Notes, Pages… (on s'accepten imatges enganxades).
 - **Arrossega-les** des del panell fins a una web, el Finder o un correu: arriben com un fitxer `.png`.
 - **Desa-les a Descàrregues** amb **⌘S** (o clic dret → *Desa a Descàrregues*), per pujar-les a webs que et demanen *Tria un fitxer*.
+
+### Des del iPhone o l'iPad
+
+Gràcies al **Porta-retalls universal** d'Apple, el que copies al iPhone o a l'iPad arriba sol al Mac, i Clipo també ho guarda. A la llista surt amb la icona d'un iPhone i l'etiqueta *iPhone o iPad*. El sistema esborra el contingut copiat a l'iPhone al cap d'uns 2 minuts, però a Clipo es queda.
+
+Si a vegades no arriba, normalment és perquè falta alguna d'aquestes condicions (és el sistema d'Apple, no Clipo):
+
+- Els dos dispositius tenen la sessió iniciada amb el **mateix compte d'Apple**.
+- Tots dos tenen el **Bluetooth** i el **Wi‑Fi** activats (no cal que sigui la mateixa xarxa, però ajuda) i són a prop l'un de l'altre.
+- **Handoff** està activat: al Mac, a *Configuració del Sistema → General → AirDrop i Handoff*, i a l'iPhone, a *Configuració → General → AirPlay i continuïtat*.
+- Copia al iPhone i espera un o dos segons abans d'obrir Clipo: les imatges grans triguen més a arribar.
+
+Si continua fallant, desactiva i torna a activar Handoff en tots dos dispositius, o activa i desactiva el Bluetooth del Mac.
 
 ### Dreceres
 

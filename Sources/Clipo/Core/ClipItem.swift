@@ -66,6 +66,9 @@ struct ClipItem: Identifiable, Codable, Equatable {
         self.sourceBundleID = sourceBundleID
     }
 
+    /// Copiat en un iPhone/iPad (o un altre Mac) via el Porta-retalls universal.
+    var isFromOtherDevice: Bool { sourceBundleID == "clipo.universal-clipboard" }
+
     /// Text curt per mostrar a la llista (limitat per no penalitzar el render).
     var previewText: String {
         switch kind {

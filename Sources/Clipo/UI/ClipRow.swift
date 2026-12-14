@@ -76,7 +76,11 @@ struct ClipRow: View {
             }
             if let app = item.sourceAppName {
                 dot
-                Text(app).lineLimit(1)
+                if item.isFromOtherDevice {
+                    Label(app, systemImage: "iphone").labelStyle(.titleAndIcon).lineLimit(1)
+                } else {
+                    Text(app).lineLimit(1)
+                }
             }
             dot
             Text(item.createdAt, format: .relative(presentation: .named))
