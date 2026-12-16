@@ -10,6 +10,10 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/albertm49/Clipo/releases/latest/download/Clipo.zip"><b>⬇︎ Descarrega Clipo</b></a> · macOS 14 o posterior · Apple Silicon i Intel
+</p>
+
+<p align="center">
   <a href="#english">English</a> · <a href="#què-és">Català</a>
 </p>
 
@@ -33,13 +37,16 @@ Clipo is a small menu bar app that keeps a history of everything you copy: text,
 
 **How it works:** Clipo watches the clipboard and adds each new item to the top of the list (copying something again moves it up instead of duplicating it). ⌘⇧V opens a Spotlight-style panel; filter by type or search, then press Return to copy the item, or turn on *auto-paste* to paste it straight into the app you were using. Everything is stored in `~/Library/Application Support/Clipo/`.
 
-**Install** (macOS 14+, Xcode 15+ or Swift 5.10+ command line tools):
+**Download** (macOS 14+, Apple Silicon and Intel):
 
-```bash
-git clone https://github.com/albertm49/Clipo.git
-cd Clipo
-./scripts/install.sh      # builds, copies it to /Applications and opens it
-```
+1. Download [**Clipo.zip**](https://github.com/albertm49/Clipo/releases/latest/download/Clipo.zip), unzip it and drag **Clipo** into your **Applications** folder.
+2. Open it. The first time, macOS will warn that it can't verify the app, because Clipo isn't signed with a paid Apple developer account. To open it anyway:
+   - **macOS 15 or later:** after the warning, go to *System Settings → Privacy & Security*, scroll down and click **Open Anyway**.
+   - **macOS 14:** right-click Clipo → **Open** → **Open**.
+
+   You only need to do this once. Clipo then lives in the menu bar; press ⌘⇧V to open it.
+
+Prefer to build it yourself? `git clone https://github.com/albertm49/Clipo.git && cd Clipo && ./scripts/install.sh` (needs Xcode or the Command Line Tools).
 
 The interface is currently in Catalan. Built with Swift, SwiftUI and AppKit, with no external dependencies. Released under the [MIT License](LICENSE).
 
@@ -111,7 +118,20 @@ Des de la icona de la barra de menú → *Configuració…*:
 
 ## Instal·lació
 
-Clipo encara no es distribueix ja compilat: cal compilar-lo. Requisits: **macOS 14 o posterior** i **Xcode 15+** (o les Command Line Tools amb Swift 5.10+).
+Requisits: **macOS 14 o posterior**. Funciona en Macs amb Apple Silicon (M1, M2…) i amb Intel. No cal instal·lar res més.
+
+1. Descarrega [**Clipo.zip**](https://github.com/albertm49/Clipo/releases/latest/download/Clipo.zip), descomprimeix-lo i arrossega **Clipo** a la carpeta **Aplicacions**.
+2. Obre'l. El primer cop, macOS avisarà que no pot comprovar l'app, perquè Clipo no està firmat amb un compte de desenvolupador d'Apple de pagament. Per obrir-lo igualment:
+   - **macOS 15 o posterior:** després de l'avís, ves a *Configuració del Sistema → Privadesa i seguretat*, baixa fins a baix i prem **Obre igualment**.
+   - **macOS 14:** clic dret sobre Clipo → **Obre** → **Obre**.
+
+   Només cal fer-ho el primer cop. Després, Clipo viu a la barra de menú: prem ⌘⇧V per obrir-lo.
+
+Totes les versions són a [Releases](https://github.com/albertm49/Clipo/releases).
+
+### Compilar-lo tu mateix
+
+Cal **Xcode 15+** (o les Command Line Tools amb Swift 5.10+):
 
 ```bash
 git clone https://github.com/albertm49/Clipo.git
@@ -119,7 +139,7 @@ cd Clipo
 ./scripts/install.sh      # compila, el copia a /Applications i l'obre
 ```
 
-L'app es firma *ad-hoc* (sense compte de desenvolupador d'Apple). Si fas servir l'auto-enganxat, és possible que macOS et torni a demanar el permís d'Accessibilitat després de cada recompilació.
+Si fas servir l'auto-enganxat, és possible que macOS et torni a demanar el permís d'Accessibilitat després de cada recompilació.
 
 ## On es guarden les dades
 
@@ -149,6 +169,7 @@ swift test                           # tests del classificador i del detector de
 open build/Clipo.app --args --show   # obre el panell en arrencar
 open -n build/Clipo.app --args --demo --show   # historial d'exemple (per a captures)
 swift scripts/make-icon.swift        # regenera el logo i la icona de l'app
+./scripts/release.sh                 # build/Clipo.zip universal per a una Release
 ```
 
 ```

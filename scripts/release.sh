@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# Genera build/Clipo.zip (app universal) llest per pujar a una Release de GitHub.
+# Ús: ./scripts/release.sh
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+./scripts/build-app.sh release --universal
+rm -f build/Clipo.zip
+# ditto conserva la firma i els atributs de l'app (zip normal la pot trencar).
+ditto -c -k --keepParent build/Clipo.app build/Clipo.zip
+
+VERSION=$(/usr/libexec/PlistBuddy -c "Print CFBundleShortVersionString" Resources/Info.plist)
+echo "✓ build/Clipo.zip (versió $VERSION) — $(du -h build/Clipo.zip | cut -f1)"
+lipo -info build/Clipo.app/Contents/MacOS/Clipo
+codesign --verify --deep --strict build/Clipo.app && echo "✓ Firma correcta"

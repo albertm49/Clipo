@@ -1,12 +1,15 @@
 #!/usr/bin/env bash
 # Compila amb SwiftPM i empaqueta un Clipo.app executable (LSUIElement + firma ad-hoc).
-# Ús: ./scripts/build-app.sh [release|debug]
+# Ús: ./scripts/build-app.sh [release|debug] [--universal]
+#   --universal: binari per a Apple Silicon i Intel (per a les descàrregues).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
 CONFIG="${1:-release}"
-swift build -c "$CONFIG"
-BIN_DIR="$(swift build -c "$CONFIG" --show-bin-path)"
+ARCH_FLAGS=()
+if [[ "${2:-}" == "--universal" ]]; then ARCH_FLAGS=(--arch arm64 --arch x86_64); fi
+swift build -c "$CONFIG" ${ARCH_FLAGS[@]+"${ARCH_FLAGS[@]}"}
+BIN_DIR="$(swift build -c "$CONFIG" ${ARCH_FLAGS[@]+"${ARCH_FLAGS[@]}"} --show-bin-path)"
 
 APP="build/Clipo.app"
 rm -rf "$APP"
