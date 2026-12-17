@@ -11,6 +11,11 @@
 "Atura la cua" = "Detener la cola";
 "Atura la cua (%lld pendents)" = "Detener la cola (%lld pendientes)";
 "Atura la cua d'enganxar" = "Detener la cola de pegado";
+"Cada cop que copies alguna cosa, Clipo la guarda. Així pots tornar a enganxar el que vas copiar fa una estona: textos, enllaços, colors i imatges.
+
+Clipo viu a la barra de menú, a dalt a la dreta." = "Cada vez que copias algo, Clipo lo guarda. Así puedes volver a pegar lo que copiaste hace un rato: textos, enlaces, colores e imágenes.
+
+Clipo vive en la barra de menús, arriba a la derecha.";
 "Cal aprovar-ho a Configuració del Sistema" = "Hay que aprobarlo en Ajustes del Sistema";
 "Cal el permís d'Accessibilitat" = "Se necesita el permiso de Accesibilidad";
 "Cal tornar a obrir Clipo per canviar l'idioma." = "Hay que volver a abrir Clipo para cambiar el idioma.";
@@ -31,10 +36,16 @@
 "Clipo (cua activa)" = "Clipo (cola activa)";
 "Clipo (en pausa)" = "Clipo (en pausa)";
 "Clipo ha llegit el text d'aquesta imatge: el pots cercar i copiar" = "Clipo ha leído el texto de esta imagen: puedes buscarlo y copiarlo";
+"Clipo llegeix el text de les captures, sense internet: les pots cercar pel que hi diu i copiar-ne el text amb %@.
+
+També pots arrossegar les imatges a una web o desar-les a Descàrregues amb ⌘S." = "Clipo lee el texto de las capturas, sin internet: puedes buscarlas por lo que dicen y copiar su texto con %@.
+
+También puedes arrastrar las imágenes a una web o guardarlas en Descargas con ⌘S.";
 "Clipo no desa res del que copiïs mentre una d'aquestes apps està al davant." = "Clipo no guarda nada de lo que copies mientras una de estas apps esté delante.";
 "Codi" = "Código";
 "Color" = "Color";
 "Colors" = "Colores";
+"Com funciona…" = "Cómo funciona…";
 "Configuració…" = "Ajustes…";
 "Contrasenyes" = "Contraseñas";
 "Copia" = "Copiar";
@@ -46,6 +57,11 @@
 "Cua: %lld de %lld · prem ⌘V" = "Cola: %lld de %lld · pulsa ⌘V";
 "Deixa d'ignorar %@" = "Dejar de ignorar %@";
 "Des de qualsevol app" = "Desde cualquier app";
+"Des de qualsevol app, prem %@. Escriu per cercar, mou-te amb ↑↓ i prem ↩ per copiar l'element. Després l'enganxes on vulguis amb ⌘V.
+
+Prem %@ per veure'l en gran abans." = "Desde cualquier app, pulsa %@. Escribe para buscar, muévete con ↑↓ y pulsa ↩ para copiar el elemento. Luego lo pegas donde quieras con ⌘V.
+
+Pulsa %@ para verlo en grande antes.";
 "Desa" = "Guardar";
 "Desa a Descàrregues" = "Guardar en Descargas";
 "Desa les imatges a Descàrregues" = "Guardar las imágenes en Descargas";
@@ -56,6 +72,8 @@
 "Després de %lld dies" = "Después de %lld días";
 "Dins del panell" = "Dentro del panel";
 "Diversos" = "Varios";
+"Diversos de cop i la cua" = "Varios a la vez y la cola";
+"Dona el permís…" = "Dar el permiso…";
 "Dreceres" = "Atajos";
 "El contingut que els gestors de contrasenyes marquen com a confidencial no es desa mai." = "El contenido que los gestores de contraseñas marcan como confidencial nunca se guarda.";
 "Elements a l'historial" = "Elementos en el historial";
@@ -69,6 +87,7 @@
 "Enganxar" = "Pegar";
 "Enllaç" = "Enlace";
 "Enllaços" = "Enlaces";
+"Enrere" = "Atrás";
 "Envia la selecció a la cua" = "Enviar la selección a la cola";
 "Esborra" = "Borrar";
 "Esborra automàticament" = "Borrar automáticamente";
@@ -78,6 +97,7 @@
 "Esborra secrets ja desats" = "Borrar secretos ya guardados";
 "Esborra-ho tot…" = "Borrarlo todo…";
 "Espai" = "Espacio";
+"Et dono la benvinguda a Clipo" = "Te doy la bienvenida a Clipo";
 "Fes clic per canviar la drecera" = "Haz clic para cambiar el atajo";
 "Fixa" = "Fijar";
 "Fixa / desfixa" = "Fijar / desfijar";
@@ -91,7 +111,13 @@
 "Imatge" = "Imagen";
 "Imatge · %@" = "Imagen · %@";
 "Imatges" = "Imágenes";
+"Imatges i el seu text" = "Imágenes y su texto";
 "Mai" = "Nunca";
+"Marca diversos elements amb ⇧↑↓ i prem ↩ per copiar-los tots alhora.
+
+O prem %@ per enviar-los a la cua: cada ⌘V que facis enganxarà el següent. Ideal per omplir formularis." = "Marca varios elementos con ⇧↑↓ y pulsa ↩ para copiarlos todos a la vez.
+
+O pulsa %@ para enviarlos a la cola: cada ⌘V que hagas pegará el siguiente. Ideal para rellenar formularios.";
 "Mostra-ho tot" = "Mostrar todo";
 "Navega" = "Navegar";
 "Neteja l'historial…" = "Limpiar el historial…";
@@ -102,14 +128,20 @@
 "Obre Clipo en iniciar la sessió" = "Abrir Clipo al iniciar sesión";
 "Obre l'historial" = "Abrir el historial";
 "Obre la configuració" = "Abrir Ajustes";
+"Obre'l amb %@" = "Ábrelo con %@";
+"Omet" = "Omitir";
+"Pas %lld de %lld" = "Paso %lld de %lld";
 "Pausa la captura" = "Pausar la captura";
+"Per a l'auto-enganxat i la cua, Clipo necessita el permís d'Accessibilitat." = "Para el pegado automático y la cola, Clipo necesita el permiso de Accesibilidad.";
 "Permís d'Accessibilitat concedit" = "Permiso de Accesibilidad concedido";
 "Perquè la cua passi al següent element cada cop que prems ⌘V en una altra app, Clipo ha de poder veure quan ho fas. Activa Clipo a Configuració del Sistema → Privadesa i seguretat → Accessibilitat i torna-ho a provar." = "Para que la cola pase al siguiente elemento cada vez que pulsas ⌘V en otra app, Clipo necesita ver cuándo lo haces. Activa Clipo en Ajustes del Sistema → Privacidad y seguridad → Accesibilidad y vuelve a intentarlo.";
 "Prem Retorn per enganxar" = "Pulsa Retorno para pegar";
 "Prem la combinació nova (esc per cancel·lar)" = "Pulsa la nueva combinación (esc para cancelar)";
 "Prem les tecles…" = "Pulsa las teclas…";
 "Privadesa" = "Privacidad";
+"Privat i a la teva mida" = "Privado y a tu medida";
 "Prova amb una altra paraula o mira tot l'historial." = "Prueba con otra palabra o mira todo el historial.";
+"Prova-ho ara" = "Pruébalo ahora";
 "Recents" = "Recientes";
 "Reinicia ara" = "Reiniciar ahora";
 "Reprèn" = "Reanudar";
@@ -119,6 +151,7 @@
 "S'esborraran tots els elements, també els fixats. No es pot desfer." = "Se borrarán todos los elementos, también los fijados. No se puede deshacer.";
 "S'han esborrat %lld" = "Se han borrado %lld";
 "Salta aquest element" = "Saltar este elemento";
+"Següent" = "Siguiente";
 "Selecciona-ho tot" = "Seleccionar todo";
 "Sense l'auto-enganxat, Retorn només copia l'element i després l'enganxes amb ⌘V. El permís d'Accessibilitat també el necessita la cua d'enganxar." = "Sin el pegado automático, Retorno solo copia el elemento y luego lo pegas con ⌘V. La cola de pegado también necesita el permiso de Accesibilidad.";
 "Sense permís d'Accessibilitat" = "Sin permiso de Accesibilidad";
@@ -131,6 +164,11 @@
 "Torna a la llista" = "Volver a la lista";
 "Tot" = "Todo";
 "Tot es desa només en aquest Mac." = "Todo se guarda solo en este Mac.";
+"Tot es queda en aquest Mac. Clipo no desa contrasenyes ni res de les apps que ignoris, i esborra sol el que té més de 2 dies (excepte el que fixes).
+
+Pots canviar totes les tecles i l'idioma a Configuració." = "Todo se queda en este Mac. Clipo no guarda contraseñas ni nada de las apps que ignores, y borra solo lo que tiene más de 2 días (excepto lo que fijes).
+
+Puedes cambiar todos los atajos y el idioma en Ajustes.";
 "Treu de la selecció" = "Quitar de la selección";
 "Treu la drecera" = "Quitar el atajo";
 "Tria una app…" = "Elegir una app…";

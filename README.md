@@ -42,6 +42,17 @@ Clipo is a small menu bar app that keeps a history of everything you copy: text,
 - **Paste several at once.** Select multiple items with ⇧↑↓, ⌘-click or ⌘A and paste them all together: perfect for five screenshots in a row.
 - **Images, your way.** Paste them, drag them straight into a website or Finder as a `.png`, or save them to Downloads with ⌘S.
 
+**Quick start (2 minutes):**
+
+1. Open Clipo. A short welcome tour appears; Clipo then lives in the menu bar.
+2. Copy a few things as usual (⌘C): some text, a link, a screenshot.
+3. Press **⌘⇧V** in any app. Your history appears; type to search.
+4. Pick an item with **↑↓** and press **↩** to copy it, then **⌘V** to paste it.
+5. Press **⇥** to preview an item large. On a screenshot, **⌘T** copies the text in it.
+6. Mark several items with **⇧↓** and press **↩** to copy them all, or **⌥↩** to queue them: each ⌘V then pastes the next one.
+
+You can replay the tour any time from the menu bar icon → *How it works…*.
+
 **How it works:** Clipo watches the clipboard and adds each new item to the top of the list (copying something again moves it up instead of duplicating it). ⌘⇧V opens a Spotlight-style panel; filter by type or search, then press Return to copy the item, or turn on *auto-paste* to paste it straight into the app you were using. Everything is stored in `~/Library/Application Support/Clipo/`.
 
 **Download** (macOS 14+, Apple Silicon and Intel):
@@ -74,6 +85,17 @@ Prems **⌘⇧V**, tries l'element i el tornes a tenir a punt per enganxar.
 - **Tu tries les tecles.** Totes les dreceres es poden canviar.
 - **En el teu idioma.** Anglès per defecte, i també castellà i català.
 - **No acumula.** Esborra sol els elements de més de 2 dies (configurable). El que fixes 📌 es queda.
+
+## Primers passos (mini tutorial)
+
+1. **Obre Clipo.** Surt un tutorial curt de benvinguda i després Clipo es queda a la barra de menú, a dalt a la dreta.
+2. **Copia unes quantes coses** com sempre (⌘C): un text, un enllaç, una captura de pantalla.
+3. **Prem ⌘⇧V** des de qualsevol app. Surt el teu historial; escriu per cercar.
+4. **Tria un element** amb ↑↓ i prem **↩** per copiar-lo. Després, **⌘V** per enganxar-lo on vulguis.
+5. **Prem ⇥** per veure'l en gran. Si és una captura, **⌘T** en copia el text.
+6. **Marca'n diversos** amb ⇧↓ i prem **↩** per copiar-los tots, o **⌥↩** per posar-los a la cua: cada ⌘V enganxarà el següent.
+
+Pots tornar a veure el tutorial quan vulguis des de la icona de la barra de menú → *Com funciona…*
 
 ## Com funciona
 

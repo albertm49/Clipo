@@ -11,6 +11,11 @@
 "Atura la cua" = "Stop the queue";
 "Atura la cua (%lld pendents)" = "Stop the queue (%lld left)";
 "Atura la cua d'enganxar" = "Stop the paste queue";
+"Cada cop que copies alguna cosa, Clipo la guarda. Així pots tornar a enganxar el que vas copiar fa una estona: textos, enllaços, colors i imatges.
+
+Clipo viu a la barra de menú, a dalt a la dreta." = "Every time you copy something, Clipo keeps it. So you can paste again what you copied a while ago: text, links, colours and images.
+
+Clipo lives in the menu bar, at the top right.";
 "Cal aprovar-ho a Configuració del Sistema" = "Needs approval in System Settings";
 "Cal el permís d'Accessibilitat" = "Accessibility permission needed";
 "Cal tornar a obrir Clipo per canviar l'idioma." = "Clipo needs to reopen to change the language.";
@@ -31,10 +36,16 @@
 "Clipo (cua activa)" = "Clipo (queue active)";
 "Clipo (en pausa)" = "Clipo (paused)";
 "Clipo ha llegit el text d'aquesta imatge: el pots cercar i copiar" = "Clipo has read the text in this image: you can search and copy it";
+"Clipo llegeix el text de les captures, sense internet: les pots cercar pel que hi diu i copiar-ne el text amb %@.
+
+També pots arrossegar les imatges a una web o desar-les a Descàrregues amb ⌘S." = "Clipo reads the text in your screenshots, without internet: you can search them by what they say and copy their text with %@.
+
+You can also drag images into a website or save them to Downloads with ⌘S.";
 "Clipo no desa res del que copiïs mentre una d'aquestes apps està al davant." = "Clipo won't save anything you copy while one of these apps is in front.";
 "Codi" = "Code";
 "Color" = "Colour";
 "Colors" = "Colours";
+"Com funciona…" = "How it works…";
 "Configuració…" = "Settings…";
 "Contrasenyes" = "Passwords";
 "Copia" = "Copy";
@@ -46,6 +57,11 @@
 "Cua: %lld de %lld · prem ⌘V" = "Queue: %lld of %lld · press ⌘V";
 "Deixa d'ignorar %@" = "Stop ignoring %@";
 "Des de qualsevol app" = "From any app";
+"Des de qualsevol app, prem %@. Escriu per cercar, mou-te amb ↑↓ i prem ↩ per copiar l'element. Després l'enganxes on vulguis amb ⌘V.
+
+Prem %@ per veure'l en gran abans." = "From any app, press %@. Type to search, move with ↑↓ and press ↩ to copy the item. Then paste it wherever you like with ⌘V.
+
+Press %@ to see it large first.";
 "Desa" = "Save";
 "Desa a Descàrregues" = "Save to Downloads";
 "Desa les imatges a Descàrregues" = "Save images to Downloads";
@@ -56,6 +72,8 @@
 "Després de %lld dies" = "After %lld days";
 "Dins del panell" = "Inside the panel";
 "Diversos" = "Several";
+"Diversos de cop i la cua" = "Several at once, and the queue";
+"Dona el permís…" = "Grant permission…";
 "Dreceres" = "Shortcuts";
 "El contingut que els gestors de contrasenyes marquen com a confidencial no es desa mai." = "Content that password managers mark as confidential is never saved.";
 "Elements a l'historial" = "Items in history";
@@ -69,6 +87,7 @@
 "Enganxar" = "Pasting";
 "Enllaç" = "Link";
 "Enllaços" = "Links";
+"Enrere" = "Back";
 "Envia la selecció a la cua" = "Send selection to the queue";
 "Esborra" = "Delete";
 "Esborra automàticament" = "Delete automatically";
@@ -78,6 +97,7 @@
 "Esborra secrets ja desats" = "Delete saved secrets";
 "Esborra-ho tot…" = "Delete everything…";
 "Espai" = "Space";
+"Et dono la benvinguda a Clipo" = "Welcome to Clipo";
 "Fes clic per canviar la drecera" = "Click to change the shortcut";
 "Fixa" = "Pin";
 "Fixa / desfixa" = "Pin / unpin";
@@ -91,7 +111,13 @@
 "Imatge" = "Image";
 "Imatge · %@" = "Image · %@";
 "Imatges" = "Images";
+"Imatges i el seu text" = "Images and their text";
 "Mai" = "Never";
+"Marca diversos elements amb ⇧↑↓ i prem ↩ per copiar-los tots alhora.
+
+O prem %@ per enviar-los a la cua: cada ⌘V que facis enganxarà el següent. Ideal per omplir formularis." = "Mark several items with ⇧↑↓ and press ↩ to copy them all at once.
+
+Or press %@ to send them to the queue: each ⌘V you press pastes the next one. Perfect for filling in forms.";
 "Mostra-ho tot" = "Show everything";
 "Navega" = "Navigate";
 "Neteja l'historial…" = "Clear history…";
@@ -102,14 +128,20 @@
 "Obre Clipo en iniciar la sessió" = "Open Clipo at login";
 "Obre l'historial" = "Open history";
 "Obre la configuració" = "Open Settings";
+"Obre'l amb %@" = "Open it with %@";
+"Omet" = "Skip";
+"Pas %lld de %lld" = "Step %lld of %lld";
 "Pausa la captura" = "Pause capture";
+"Per a l'auto-enganxat i la cua, Clipo necessita el permís d'Accessibilitat." = "For auto-paste and the queue, Clipo needs the Accessibility permission.";
 "Permís d'Accessibilitat concedit" = "Accessibility permission granted";
 "Perquè la cua passi al següent element cada cop que prems ⌘V en una altra app, Clipo ha de poder veure quan ho fas. Activa Clipo a Configuració del Sistema → Privadesa i seguretat → Accessibilitat i torna-ho a provar." = "For the queue to move to the next item each time you press ⌘V in another app, Clipo needs to see when you do it. Turn on Clipo in System Settings → Privacy & Security → Accessibility and try again.";
 "Prem Retorn per enganxar" = "Press Return to paste";
 "Prem la combinació nova (esc per cancel·lar)" = "Press the new combination (esc to cancel)";
 "Prem les tecles…" = "Press keys…";
 "Privadesa" = "Privacy";
+"Privat i a la teva mida" = "Private and made for you";
 "Prova amb una altra paraula o mira tot l'historial." = "Try another word or look through the whole history.";
+"Prova-ho ara" = "Try it now";
 "Recents" = "Recent";
 "Reinicia ara" = "Restart now";
 "Reprèn" = "Resume";
@@ -119,6 +151,7 @@
 "S'esborraran tots els elements, també els fixats. No es pot desfer." = "All items will be deleted, including pinned ones. This can't be undone.";
 "S'han esborrat %lld" = "%lld deleted";
 "Salta aquest element" = "Skip this item";
+"Següent" = "Next";
 "Selecciona-ho tot" = "Select all";
 "Sense l'auto-enganxat, Retorn només copia l'element i després l'enganxes amb ⌘V. El permís d'Accessibilitat també el necessita la cua d'enganxar." = "Without auto-paste, Return only copies the item and you paste it yourself with ⌘V. The paste queue also needs the Accessibility permission.";
 "Sense permís d'Accessibilitat" = "No Accessibility permission";
@@ -131,6 +164,11 @@
 "Torna a la llista" = "Back to list";
 "Tot" = "All";
 "Tot es desa només en aquest Mac." = "Everything is stored only on this Mac.";
+"Tot es queda en aquest Mac. Clipo no desa contrasenyes ni res de les apps que ignoris, i esborra sol el que té més de 2 dies (excepte el que fixes).
+
+Pots canviar totes les tecles i l'idioma a Configuració." = "Everything stays on this Mac. Clipo doesn't save passwords or anything from apps you ignore, and it deletes items older than 2 days on its own (except the ones you pin).
+
+You can change every shortcut and the language in Settings.";
 "Treu de la selecció" = "Remove from selection";
 "Treu la drecera" = "Remove shortcut";
 "Tria una app…" = "Choose an app…";

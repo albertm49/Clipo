@@ -35,7 +35,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         NSApp.setActivationPolicy(.accessory)
         MainActor.assumeIsolated {
             AppModel.shared.start()
-            if !DemoData.isEnabled { LoginItem.setupOnFirstLaunch() }
+            if !DemoData.isEnabled {
+                LoginItem.setupOnFirstLaunch()
+                // Primer cop: tutorial de benvinguda.
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { Welcome.showIfFirstLaunch(model: AppModel.shared) }
+            }
+            if CommandLine.arguments.contains("--welcome") {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { Welcome.show(model: AppModel.shared) }
+            }
             // Flag de desenvolupament: obre el panell en arrencar (un cop l'app s'ha assentat).
             if CommandLine.arguments.contains(where: { $0.hasPrefix("--settings") }) {
                 // Desenvolupament (captures): la mateixa vista de Configuració en una finestra normal.
