@@ -108,6 +108,15 @@ final class PanelController: NSObject, NSWindowDelegate {
         let flags = event.modifierFlags.intersection(KeyCombo.relevantFlags)
         let shift = flags.contains(.shift)
 
+        // Editant: totes les tecles van al text (↩ fa salt de línia, ⌘A/⌘Z funcionen com sempre).
+        if viewModel.isEditing {
+            switch Int(event.keyCode) {
+            case 53: viewModel.cancelEdit(); return true                                   // esc
+            case 36 where flags == .command, 76 where flags == .command: viewModel.saveEdit(); return true // ⌘↩
+            default: return false
+            }
+        }
+
         switch Int(event.keyCode) {
         case 125 where shift: viewModel.extendMark(by: 1); return true  // ⇧↓ amplia la selecció
         case 126 where shift: viewModel.extendMark(by: -1); return true // ⇧↑
@@ -144,6 +153,7 @@ final class PanelController: NSObject, NSWindowDelegate {
         case .paste: viewModel.activateSelected()
         case .queue: viewModel.startQueue()
         case .preview: viewModel.togglePreview()
+        case .edit: viewModel.startEditing()
         case .copyText: viewModel.copyTextOfSelected()
         case .pin: viewModel.togglePinSelected()
         case .save: viewModel.saveSelectedImage()

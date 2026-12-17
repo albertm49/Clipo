@@ -26,6 +26,9 @@ final class AppModel {
     @ObservationIgnored private var hotKeys: HotKeyManager?
     @ObservationIgnored private var queueHUD: QueueHUDController?
     @ObservationIgnored private var cleanupTimer: Timer?
+    /// Cua que espera que concedeixis el permís d'Accessibilitat per començar sola.
+    @ObservationIgnored private var pendingQueue: [ClipItem] = []
+    @ObservationIgnored private var permissionTimer: Timer?
 
     private init() {
         Prefs.registerDefaults()
@@ -185,23 +188,49 @@ final class AppModel {
         guard !items.isEmpty else { return }
         guard PasteService.isAccessibilityTrusted else {
             panel?.hide()
-            explainQueuePermission()
+            explainQueuePermission(for: items)
             return
         }
         panel?.hide()
         queue.start(items)
     }
 
-    private func explainQueuePermission() {
+    /// Mentre és a Configuració del Sistema, mira cada segon si ja té el permís
+    /// i, quan el té, comença la cua tal com l'havies demanada (fins a 3 minuts).
+    private func waitForPermission(then items: [ClipItem]) {
+        pendingQueue = items
+        permissionTimer?.invalidate()
+        let deadline = Date.now.addingTimeInterval(180)
+        permissionTimer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { _ in
+            Task { @MainActor in AppModel.shared.checkPendingPermission(deadline: deadline) }
+        }
+    }
+
+    private func checkPendingPermission(deadline: Date) {
+        if PasteService.isAccessibilityTrusted {
+            permissionTimer?.invalidate()
+            permissionTimer = nil
+            let items = pendingQueue
+            pendingQueue = []
+            queue.start(items)
+        } else if Date.now > deadline {
+            permissionTimer?.invalidate()
+            permissionTimer = nil
+            pendingQueue = []
+        }
+    }
+
+    private func explainQueuePermission(for items: [ClipItem]) {
         NSApp.activate()
         let alert = NSAlert()
         alert.messageText = String(localized: "Cal el permís d'Accessibilitat")
-        alert.informativeText = String(localized: "Perquè la cua passi al següent element cada cop que prems ⌘V en una altra app, Clipo ha de poder veure quan ho fas. Activa Clipo a Configuració del Sistema → Privadesa i seguretat → Accessibilitat i torna-ho a provar.")
+        alert.informativeText = String(localized: "Perquè la cua passi al següent element cada cop que prems ⌘V en una altra app, Clipo ha de poder veure quan ho fas. Activa Clipo a Configuració del Sistema → Privadesa i seguretat → Accessibilitat: la cua començarà sola quan ho facis.")
         alert.addButton(withTitle: String(localized: "Obre la configuració"))
         alert.addButton(withTitle: String(localized: "Cancel·la"))
         if alert.runModal() == .alertFirstButtonReturn {
             PasteService.requestAccessibility()
             PasteService.openAccessibilitySettings()
+            waitForPermission(then: items)
         }
     }
 

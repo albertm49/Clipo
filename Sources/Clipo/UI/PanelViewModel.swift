@@ -40,7 +40,11 @@ final class PanelViewModel {
     /// Elements marcats per enganxar-los tots junts (selecció múltiple).
     var marked: Set<UUID> = []
     /// Vista prèvia en gran de l'element seleccionat.
-    var isPreviewing = false
+    var isPreviewing = false { didSet { if !isPreviewing { isEditing = false } } }
+    /// Editant el text de l'element seleccionat (dins de la vista prèvia).
+    private(set) var isEditing = false
+    /// Text que s'està editant (no es desa fins a ⌘↩).
+    var draft = ""
     /// On comença la selecció amb ⇧ (per marcar rangs).
     @ObservationIgnored private var anchorID: UUID?
     /// S'incrementa per demanar a la vista que torni a posar el focus al cercador.
@@ -118,6 +122,30 @@ final class PanelViewModel {
     func togglePreview() {
         guard selectedItem != nil || isPreviewing else { return }
         isPreviewing.toggle()
+    }
+
+    // MARK: - Edició
+
+    /// Els textos, enllaços, codi i colors es poden editar; les imatges no.
+    var canEditSelected: Bool { selectedItem.map { $0.kind != .image } ?? false }
+
+    func startEditing() {
+        guard let item = selectedItem, item.kind != .image else { NSSound.beep(); return }
+        draft = item.text ?? ""
+        isPreviewing = true
+        isEditing = true
+    }
+
+    func saveEdit() {
+        guard let id = selectedID else { return }
+        guard model.store.updateText(id, to: draft) else { NSSound.beep(); return } // buit: no es desa
+        isEditing = false
+        focusToken &+= 1
+    }
+
+    func cancelEdit() {
+        isEditing = false
+        focusToken &+= 1
     }
 
     func copyTextOfSelected() {

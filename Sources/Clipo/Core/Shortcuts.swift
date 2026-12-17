@@ -99,7 +99,7 @@ enum ShortcutAction: String, CaseIterable, Identifiable {
     // Globals (funcionen des de qualsevol app)
     case openPanel, stopQueue
     // Dins del panell
-    case paste, queue, preview, copyText, pin, save, selectAll, delete
+    case paste, queue, preview, edit, copyText, pin, save, selectAll, delete
 
     var id: String { rawValue }
 
@@ -112,6 +112,7 @@ enum ShortcutAction: String, CaseIterable, Identifiable {
         case .paste: String(localized: "Enganxa (o copia) l'element")
         case .queue: String(localized: "Envia la selecció a la cua")
         case .preview: String(localized: "Vista prèvia")
+        case .edit: String(localized: "Edita el text")
         case .copyText: String(localized: "Copia el text d'una imatge")
         case .pin: String(localized: "Fixa / desfixa")
         case .save: String(localized: "Desa les imatges a Descàrregues")
@@ -127,6 +128,7 @@ enum ShortcutAction: String, CaseIterable, Identifiable {
         case .paste: KeyCombo(keyCode: kVK_Return, modifiers: [], key: "↩")
         case .queue: KeyCombo(keyCode: kVK_Return, modifiers: [.option], key: "↩")
         case .preview: KeyCombo(keyCode: kVK_Tab, modifiers: [], key: "⇥")
+        case .edit: KeyCombo(keyCode: kVK_ANSI_E, modifiers: [.command], key: "E")
         case .copyText: KeyCombo(keyCode: kVK_ANSI_T, modifiers: [.command], key: "T")
         case .pin: KeyCombo(keyCode: kVK_ANSI_P, modifiers: [.command], key: "P")
         case .save: KeyCombo(keyCode: kVK_ANSI_S, modifiers: [.command], key: "S")

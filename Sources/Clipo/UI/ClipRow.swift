@@ -125,6 +125,21 @@ struct ClipRow: View {
     @ViewBuilder
     private var trailing: some View {
         HStack(spacing: 6) {
+            // Imatge amb text: botó per copiar-ne només el text (la imatge es copia amb ↩ com sempre).
+            if item.hasRecognizedText, isHovering || isSelected {
+                Button(action: onCopyText) {
+                    Label("Copia el text", systemImage: "text.viewfinder")
+                        .font(.system(size: 11, weight: .medium))
+                        .padding(.horizontal, 8)
+                        .frame(height: 22)
+                        .background(Capsule().fill(Color.primary.opacity(0.08)))
+                        .contentShape(Capsule())
+                }
+                .buttonStyle(.plain)
+                .foregroundStyle(.secondary)
+                .help("Copia només el text que hi ha a la imatge")
+                .transition(.opacity)
+            }
             if isHovering || isSelected || item.pinned {
                 Button(action: onTogglePin) {
                     Image(systemName: item.pinned ? "pin.fill" : "pin")

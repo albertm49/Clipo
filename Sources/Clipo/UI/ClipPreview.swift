@@ -5,16 +5,27 @@ struct ClipPreview: View {
     let item: ClipItem
     let imageURL: URL?
     var onCopyText: () -> Void
+    /// Edició del text (no s'aplica a les imatges).
+    var isEditing = false
+    var draft: Binding<String> = .constant("")
+    var onEdit: () -> Void = {}
+    var onSave: () -> Void = {}
+    var onCancel: () -> Void = {}
 
     @State private var image: NSImage?
+    @FocusState private var editorFocused: Bool
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             header
-            switch item.kind {
-            case .image: imageBody
+            if isEditing {
+                editorBody
+            } else {
+                switch item.kind {
+                case .image: imageBody
             case .color: colorBody
-            default: textBody(item.text ?? "", monospaced: item.kind == .code)
+                default: textBody(item.text ?? "", monospaced: item.kind == .code)
+                }
             }
         }
         .padding(14)
@@ -39,8 +50,23 @@ struct ClipPreview: View {
             Spacer()
             if let size = item.imagePixelSize {
                 Text(verbatim: "\(Int(size.width))×\(Int(size.height))").monospacedDigit()
+            } else if isEditing {
+                Text("\(draft.wrappedValue.count) caràcters").monospacedDigit()
             } else if let text = item.text {
                 Text("\(text.count) caràcters").monospacedDigit()
+            }
+            if item.kind != .image {
+                if isEditing {
+                    Button("Cancel·la", action: onCancel).controlSize(.small)
+                    Button("Desa", action: onSave)
+                        .controlSize(.small)
+                        .buttonStyle(.borderedProminent)
+                        .disabled(draft.wrappedValue.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                } else {
+                    Button(action: onEdit) { Label("Edita", systemImage: "pencil") }
+                        .controlSize(.small)
+                        .help("Edita el text")
+                }
             }
         }
         .font(.system(size: 11.5))
@@ -94,6 +120,18 @@ struct ClipPreview: View {
             .textSelection(.enabled)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
+    private var editorBody: some View {
+        TextEditor(text: draft)
+            .font(item.kind == .code ? .system(size: 12.5, design: .monospaced) : .system(size: 13.5))
+            .scrollContentBackground(.hidden)
+            .focused($editorFocused)
+            .padding(6)
+            .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Color.primary.opacity(0.04)))
+            .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(Color.accentColor.opacity(0.6), lineWidth: 1))
+            .accessibilityLabel("Text de l'element")
+            .onAppear { editorFocused = true }
     }
 
     private func textBody(_ text: String, monospaced: Bool) -> some View {

@@ -92,7 +92,12 @@ struct ClipboardView: View {
     private var content: some View {
         if vm.isPreviewing, let item = vm.selectedItem {
             ClipPreview(item: item, imageURL: model.store.imageURL(for: item),
-                        onCopyText: { vm.copyText(of: item) })
+                        onCopyText: { vm.copyText(of: item) },
+                        isEditing: vm.isEditing,
+                        draft: $vm.draft,
+                        onEdit: { vm.startEditing() },
+                        onSave: { vm.saveEdit() },
+                        onCancel: { vm.cancelEdit() })
         } else {
             list
         }
@@ -177,9 +182,14 @@ struct ClipboardView: View {
         let autoPaste = UserDefaults.standard.bool(forKey: Prefs.autoPaste)
         let selected = vm.selectedItem
         return HStack(spacing: 14) {
-            if vm.isPreviewing {
+            if vm.isEditing {
+                KeyHint(key: "⌘↩", label: "Desa")
+                Spacer()
+                KeyHint(key: "esc", label: "Cancel·la")
+            } else if vm.isPreviewing {
                 KeyHint(key: "↑↓", label: "Canvia")
                 hint(.paste, autoPaste ? "Enganxa" : "Copia")
+                if vm.canEditSelected { hint(.edit, "Edita") }
                 if selected?.hasRecognizedText == true { hint(.copyText, "Copia el text") }
                 if selected?.kind == .image { hint(.save, "Desa") }
                 Spacer()

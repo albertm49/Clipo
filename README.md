@@ -34,7 +34,7 @@ Clipo is a small menu bar app that keeps a history of everything you copy: text,
 - **Doesn't pile up.** Items older than 2 days are deleted automatically (configurable). Pinned items 📌 stay.
 - **Reads text in your screenshots.** Clipo recognises the text in every image (on-device, no internet), so you can search screenshots by what they say and copy that text with ⌘T.
 - **Paste queue.** Mark several items and send them to the queue (⌥↩): each ⌘V in any app pastes the next one. Perfect for filling in forms.
-- **Big preview.** Press ⇥ to see the whole image or text before pasting.
+- **Big preview.** Press ⇥ to see the whole image or text before pasting, and ⌘E to edit a text before using it.
 - **Your shortcuts.** Every action's shortcut can be changed in Settings.
 - **Ignore apps.** Nothing you copy while the apps you choose (your bank, password managers…) are in front is saved. Clipo detects the app in front, so copies from a browser extension count as the browser.
 - **Three languages.** English by default, plus Spanish and Catalan (*Settings → General → Language*).
@@ -130,6 +130,8 @@ Si marques només textos, s'enganxen un per línia.
 
 Prem **⇥** (tabulador) per veure l'element seleccionat en gran: la imatge sencera, el text complet o el color amb els seus valors. Amb ↑↓ passes d'un element a l'altre sense sortir de la vista prèvia, i **esc** et torna a la llista.
 
+Si és un text, **⌘E** (o el botó *Edita*) et deixa canviar-lo abans d'enganxar-lo: **⌘↩** desa el canvi i **esc** el descarta.
+
 <p align="center">
   <img src="docs/vista-previa.png" width="560" alt="Vista prèvia d'una captura amb el text reconegut a sota">
 </p>
@@ -178,6 +180,7 @@ Totes les accions tenen una drecera que pots **canviar a Configuració → Drece
 | ↩ | Copia (o enganxa, si l'auto-enganxat està actiu) |
 | ⌥↩ | Envia la selecció a la cua d'enganxar |
 | ⇥ | Vista prèvia |
+| ⌘E | Edita el text |
 | ⌘T | Copia el text d'una imatge |
 | ⌘1 … ⌘9 | Enganxa l'element número N |
 | ⇧↑ ⇧↓ · ⌘clic · ⌘A | Selecciona diversos elements (⌘A: tots) |

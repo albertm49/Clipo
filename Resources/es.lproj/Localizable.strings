@@ -134,7 +134,7 @@ O pulsa %@ para enviarlos a la cola: cada ⌘V que hagas pegará el siguiente. I
 "Pausa la captura" = "Pausar la captura";
 "Per a l'auto-enganxat i la cua, Clipo necessita el permís d'Accessibilitat." = "Para el pegado automático y la cola, Clipo necesita el permiso de Accesibilidad.";
 "Permís d'Accessibilitat concedit" = "Permiso de Accesibilidad concedido";
-"Perquè la cua passi al següent element cada cop que prems ⌘V en una altra app, Clipo ha de poder veure quan ho fas. Activa Clipo a Configuració del Sistema → Privadesa i seguretat → Accessibilitat i torna-ho a provar." = "Para que la cola pase al siguiente elemento cada vez que pulsas ⌘V en otra app, Clipo necesita ver cuándo lo haces. Activa Clipo en Ajustes del Sistema → Privacidad y seguridad → Accesibilidad y vuelve a intentarlo.";
+"Perquè la cua passi al següent element cada cop que prems ⌘V en una altra app, Clipo ha de poder veure quan ho fas. Activa Clipo a Configuració del Sistema → Privadesa i seguretat → Accessibilitat: la cua començarà sola quan ho facis." = "Para que la cola pase al siguiente elemento cada vez que pulsas ⌘V en otra app, Clipo necesita ver cuándo lo haces. Activa Clipo en Ajustes del Sistema → Privacidad y seguridad → Accesibilidad — la cola empezará sola cuando lo hagas.";
 "Prem Retorn per enganxar" = "Pulsa Retorno para pegar";
 "Prem la combinació nova (esc per cancel·lar)" = "Pulsa la nueva combinación (esc para cancelar)";
 "Prem les tecles…" = "Pulsa las teclas…";
@@ -178,3 +178,9 @@ Puedes cambiar todos los atajos y el idioma en Ajustes.";
 "Vols esborrar l'historial?" = "¿Quieres borrar el historial?";
 "Vols esborrar tot l'historial?" = "¿Quieres borrar todo el historial?";
 "iPhone o iPad" = "iPhone o iPad";
+
+/* Edició del text */
+"Edita" = "Editar";
+"Edita el text" = "Editar el texto";
+"Text de l'element" = "Texto del elemento";
+"Copia només el text que hi ha a la imatge" = "Copiar solo el texto de la imagen";

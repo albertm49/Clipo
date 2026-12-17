@@ -73,3 +73,39 @@ final class TextRecognizerTests: XCTestCase {
         try rep.representation(using: .png, properties: [:])!.write(to: url)
     }
 }
+
+@MainActor
+final class EditTextTests: XCTestCase {
+    private func makeStore() -> HistoryStore {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        return HistoryStore(directory: dir)
+    }
+
+    func testEditChangesTextAndKind() {
+        let store = makeStore()
+        store.addText("hola", source: nil)
+        let id = store.items[0].id
+        XCTAssertTrue(store.updateText(id, to: "https://example.com"))
+        XCTAssertEqual(store.items[0].text, "https://example.com")
+        XCTAssertEqual(store.items[0].kind, .url)
+    }
+
+    func testEmptyEditIsRejected() {
+        let store = makeStore()
+        store.addText("hola", source: nil)
+        XCTAssertFalse(store.updateText(store.items[0].id, to: "   \n"))
+        XCTAssertEqual(store.items[0].text, "hola")
+    }
+
+    func testEditIntoDuplicateMerges() {
+        let store = makeStore()
+        store.addText("primer", source: nil)
+        store.togglePin(store.items[0].id)
+        store.addText("segon", source: nil)
+        let segon = store.items.first { $0.text == "segon" }!.id
+        XCTAssertTrue(store.updateText(segon, to: "primer"))
+        XCTAssertEqual(store.items.count, 1)
+        XCTAssertEqual(store.items[0].id, segon)
+        XCTAssertTrue(store.items[0].pinned)
+    }
+}

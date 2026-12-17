@@ -134,7 +134,7 @@ Or press %@ to send them to the queue: each ⌘V you press pastes the next one. 
 "Pausa la captura" = "Pause capture";
 "Per a l'auto-enganxat i la cua, Clipo necessita el permís d'Accessibilitat." = "For auto-paste and the queue, Clipo needs the Accessibility permission.";
 "Permís d'Accessibilitat concedit" = "Accessibility permission granted";
-"Perquè la cua passi al següent element cada cop que prems ⌘V en una altra app, Clipo ha de poder veure quan ho fas. Activa Clipo a Configuració del Sistema → Privadesa i seguretat → Accessibilitat i torna-ho a provar." = "For the queue to move to the next item each time you press ⌘V in another app, Clipo needs to see when you do it. Turn on Clipo in System Settings → Privacy & Security → Accessibility and try again.";
+"Perquè la cua passi al següent element cada cop que prems ⌘V en una altra app, Clipo ha de poder veure quan ho fas. Activa Clipo a Configuració del Sistema → Privadesa i seguretat → Accessibilitat: la cua començarà sola quan ho facis." = "For the queue to move to the next item each time you press ⌘V in another app, Clipo needs to see when you do it. Turn on Clipo in System Settings → Privacy & Security → Accessibility — the queue will start on its own when you do.";
 "Prem Retorn per enganxar" = "Press Return to paste";
 "Prem la combinació nova (esc per cancel·lar)" = "Press the new combination (esc to cancel)";
 "Prem les tecles…" = "Press keys…";
@@ -178,3 +178,9 @@ You can change every shortcut and the language in Settings.";
 "Vols esborrar l'historial?" = "Delete history?";
 "Vols esborrar tot l'historial?" = "Delete the entire history?";
 "iPhone o iPad" = "iPhone or iPad";
+
+/* Edició del text */
+"Edita" = "Edit";
+"Edita el text" = "Edit text";
+"Text de l'element" = "Item text";
+"Copia només el text que hi ha a la imatge" = "Copy only the text in the image";

@@ -118,6 +118,26 @@ final class HistoryStore {
         scheduleSave()
     }
 
+    /// Canvia el text d'un element (editat des de la vista prèvia). Es torna a classificar
+    /// (pot passar de text a enllaç, per exemple). Si queda idèntic a un altre element, es fusionen.
+    @discardableResult
+    func updateText(_ id: UUID, to text: String) -> Bool {
+        guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+              let index = items.firstIndex(where: { $0.id == id }),
+              items[index].kind != .image else { return false }
+        let hash = Self.sha256(Data(text.utf8))
+        guard hash != items[index].contentHash else { return true }
+        items[index].text = text
+        items[index].kind = ContentClassifier.classify(text)
+        items[index].contentHash = hash
+        if let duplicate = items.firstIndex(where: { $0.contentHash == hash && $0.id != id }) {
+            if items[duplicate].pinned { items[index].pinned = true }
+            items.remove(at: duplicate)
+        }
+        scheduleSave()
+        return true
+    }
+
     func togglePin(_ id: UUID) {
         guard let index = items.firstIndex(where: { $0.id == id }) else { return }
         items[index].pinned.toggle()
