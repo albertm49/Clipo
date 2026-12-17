@@ -139,8 +139,18 @@ struct ClipboardView: View {
                 item: item,
                 shortcutIndex: position < 9 ? position + 1 : nil,
                 isSelected: vm.selectedID == item.id,
+                isMarked: vm.marked.contains(item.id),
                 imageURL: model.store.imageURL(for: item),
-                onActivate: { vm.activate(item) },
+                onActivate: {
+                    // ⌘clic marca/desmarca, ⇧clic marca un rang; clic normal enganxa.
+                    let flags = NSEvent.modifierFlags
+                    if flags.contains(.command) { vm.toggleMark(item) }
+                    else if flags.contains(.shift) { vm.markRange(to: item) }
+                    else if !vm.marked.isEmpty { vm.toggleMark(item) }
+                    else { vm.activate(item) }
+                },
+                onToggleMark: { vm.toggleMark(item) },
+                onPaste: { vm.clearMarks(); vm.activate(item) },
                 onTogglePin: { vm.togglePin(item) },
                 onDelete: { vm.delete(item.id) },
                 onSaveImage: { vm.saveImage(item) }
@@ -154,16 +164,28 @@ struct ClipboardView: View {
     private var footer: some View {
         let autoPaste = UserDefaults.standard.bool(forKey: Prefs.autoPaste)
         return HStack(spacing: 14) {
-            KeyHint(key: "↑↓", label: "Navega")
-            KeyHint(key: "↩", label: autoPaste ? "Enganxa" : "Copia")
-            KeyHint(key: "⌘P", label: "Fixa")
-            KeyHint(key: "⌘⌫", label: "Esborra")
-            if vm.selectedIsImage { KeyHint(key: "⌘S", label: "Desa") }
-            Spacer()
-            KeyHint(key: "esc", label: "Tanca")
+            if vm.marked.isEmpty {
+                KeyHint(key: "↑↓", label: "Navega")
+                KeyHint(key: "↩", label: autoPaste ? "Enganxa" : "Copia")
+                KeyHint(key: "⇧↑↓", label: "Diversos")
+                KeyHint(key: "⌘P", label: "Fixa")
+                if vm.selectedIsImage { KeyHint(key: "⌘S", label: "Desa") }
+                Spacer()
+                KeyHint(key: "esc", label: "Tanca")
+            } else {
+                Label("\(vm.marked.count) seleccionats", systemImage: "checkmark.circle.fill")
+                    .font(.system(size: 11.5, weight: .semibold))
+                    .foregroundStyle(Color.accentColor)
+                KeyHint(key: "↩", label: autoPaste ? "Enganxa-ho tot" : "Copia-ho tot")
+                if vm.markedImageCount > 0 { KeyHint(key: "⌘S", label: "Desa-les") }
+                KeyHint(key: "⌘A", label: "Tot")
+                Spacer()
+                KeyHint(key: "esc", label: "Desmarca")
+            }
         }
         .padding(.horizontal, 14)
         .frame(height: 34)
+        .animation(Theme.quick, value: vm.marked.isEmpty)
     }
 }
 

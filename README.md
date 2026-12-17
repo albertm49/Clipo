@@ -33,6 +33,7 @@ Clipo is a small menu bar app that keeps a history of everything you copy: text,
 - **Respects your passwords.** Items that password managers mark as confidential are never saved, and text that looks like a key or token can be skipped.
 - **Doesn't pile up.** Items older than 2 days are deleted automatically (configurable). Pinned items 📌 stay.
 - **Works with your iPhone.** Things you copy on your iPhone or iPad arrive through Apple's Universal Clipboard and are saved too, marked as *iPhone o iPad*.
+- **Paste several at once.** Select multiple items with ⇧↑↓, ⌘-click or ⌘A and paste them all together: perfect for five screenshots in a row.
 - **Images, your way.** Paste them, drag them straight into a website or Finder as a `.png`, or save them to Downloads with ⌘S.
 
 **How it works:** Clipo watches the clipboard and adds each new item to the top of the list (copying something again moves it up instead of duplicating it). ⌘⇧V opens a Spotlight-style panel; filter by type or search, then press Return to copy the item, or turn on *auto-paste* to paste it straight into the app you were using. Everything is stored in `~/Library/Application Support/Clipo/`.
@@ -79,6 +80,18 @@ Les captures de pantalla i les imatges que copies també es guarden. Per fer-les
 - **Arrossega-les** des del panell fins a una web, el Finder o un correu: arriben com un fitxer `.png`.
 - **Desa-les a Descàrregues** amb **⌘S** (o clic dret → *Desa a Descàrregues*), per pujar-les a webs que et demanen *Tria un fitxer*.
 
+### Diversos elements de cop
+
+Has fet 5 captures seguides i les vols enganxar totes? Marca-les i enganxa-les juntes:
+
+- **⇧↑ / ⇧↓** amplia la selecció cap amunt o cap avall.
+- **⌘clic** marca o desmarca un element; **⇧clic** marca tots els que hi ha entre dos.
+- **⌘A** ho marca tot (va bé amb el filtre *Imatges*).
+- **↩** les copia totes; després, **⌘V** les enganxa de cop (xats, correus, Notes, el Finder…). Surten en l'ordre en què les vas copiar.
+- **⌘S** desa totes les imatges marcades a Descàrregues. **esc** desmarca.
+
+Si marques només textos, s'enganxen un per línia.
+
 ### Des del iPhone o l'iPad
 
 Gràcies al **Porta-retalls universal** d'Apple, el que copies al iPhone o a l'iPad arriba sol al Mac, i Clipo també ho guarda. A la llista surt amb la icona d'un iPhone i l'etiqueta *iPhone o iPad*. El sistema esborra el contingut copiat a l'iPhone al cap d'uns 2 minuts, però a Clipo es queda.
@@ -100,8 +113,9 @@ Si continua fallant, desactiva i torna a activar Handoff en tots dos dispositius
 | ↑ ↓ | Navega per la llista |
 | ↩ | Copia (o enganxa, si l'auto-enganxat està actiu) |
 | ⌘1 … ⌘9 | Enganxa l'element número N |
+| ⇧↑ ⇧↓ · ⌘clic · ⌘A | Selecciona diversos elements |
 | ⌘P | Fixa / desfixa |
-| ⌘S | Desa la imatge seleccionada a Descàrregues |
+| ⌘S | Desa la imatge (o les imatges marcades) a Descàrregues |
 | ⌘⌫ | Esborra l'element |
 | esc | Esborra la cerca, o tanca el panell |
 

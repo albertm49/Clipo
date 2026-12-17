@@ -99,13 +99,17 @@ final class PanelController: NSObject, NSWindowDelegate {
     private func handleKey(_ event: NSEvent) -> Bool {
         let flags = event.modifierFlags.intersection(.deviceIndependentFlagsMask)
         let command = flags.contains(.command)
+        let shift = flags.contains(.shift)
 
         switch Int(event.keyCode) {
+        case 125 where shift: viewModel.extendMark(by: 1); return true  // ⇧↓ amplia la selecció
+        case 126 where shift: viewModel.extendMark(by: -1); return true // ⇧↑
         case 125: viewModel.move(by: 1); return true            // ↓
         case 126: viewModel.move(by: -1); return true           // ↑
         case 36, 76: viewModel.activateSelected(); return true  // ↩ / Enter del teclat numèric
         case 53:                                                // esc
-            if !viewModel.query.isEmpty { viewModel.query = "" } else { hide() }
+            if !viewModel.marked.isEmpty { viewModel.clearMarks() }
+            else if !viewModel.query.isEmpty { viewModel.query = "" } else { hide() }
             return true
         case 51 where command: viewModel.deleteSelected(); return true // ⌘⌫
         default: break
@@ -116,6 +120,7 @@ final class PanelController: NSObject, NSWindowDelegate {
         case "p": viewModel.togglePinSelected(); return true
         case "w": hide(); return true
         case "s": viewModel.saveSelectedImage(); return true
+        case "a": viewModel.markAll(); return true
         case _ where chars.count == 1 && ("1"..."9").contains(chars):
             viewModel.activate(index: Int(chars)! - 1)
             return true

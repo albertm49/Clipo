@@ -29,9 +29,21 @@ enum ImageExporter {
         }
     }
 
+    /// Desa diverses imatges a Descàrregues i les mostra totes seleccionades al Finder.
+    static func saveToDownloads(_ images: [(ClipItem, URL)]) {
+        let saved = images.compactMap { copyToDownloads($0.0, source: $0.1) }
+        if saved.isEmpty { NSSound.beep() } else { NSWorkspace.shared.activateFileViewerSelecting(saved) }
+    }
+
     /// Desa la imatge a Descàrregues (sense sobreescriure res) i la mostra al Finder.
     @discardableResult
     static func saveToDownloads(_ item: ClipItem, source: URL) -> URL? {
+        guard let dest = copyToDownloads(item, source: source) else { NSSound.beep(); return nil }
+        NSWorkspace.shared.activateFileViewerSelecting([dest])
+        return dest
+    }
+
+    private static func copyToDownloads(_ item: ClipItem, source: URL) -> URL? {
         let downloads = FileManager.default.urls(for: .downloadsDirectory, in: .userDomainMask)[0]
         let base = (fileName(for: item) as NSString).deletingPathExtension
         var dest = downloads.appendingPathComponent("\(base).png")
@@ -42,11 +54,9 @@ enum ImageExporter {
         }
         do {
             try FileManager.default.copyItem(at: source, to: dest)
-            NSWorkspace.shared.activateFileViewerSelecting([dest])
             return dest
         } catch {
             NSLog("Clipo: no s'ha pogut desar la imatge a Descàrregues: \(error)")
-            NSSound.beep()
             return nil
         }
     }

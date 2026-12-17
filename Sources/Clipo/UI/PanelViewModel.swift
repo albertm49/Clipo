@@ -34,9 +34,13 @@ enum KindFilter: String, CaseIterable, Identifiable {
 @Observable
 final class PanelViewModel {
 
-    var query = "" { didSet { selectFirst() } }
-    var filter: KindFilter = .all { didSet { selectFirst() } }
+    var query = "" { didSet { marked.removeAll(); selectFirst() } }
+    var filter: KindFilter = .all { didSet { marked.removeAll(); selectFirst() } }
     var selectedID: UUID?
+    /// Elements marcats per enganxar-los tots junts (selecció múltiple).
+    var marked: Set<UUID> = []
+    /// On comença la selecció amb ⇧ (per marcar rangs).
+    @ObservationIgnored private var anchorID: UUID?
     /// S'incrementa per demanar a la vista que torni a posar el focus al cercador.
     private(set) var focusToken = 0
 
@@ -78,6 +82,7 @@ final class PanelViewModel {
     func prepareForShow() {
         query = ""
         filter = .all
+        marked.removeAll()
         selectFirst()
         focusToken &+= 1
     }
@@ -95,9 +100,63 @@ final class PanelViewModel {
     }
 
     func activateSelected() {
+        if !marked.isEmpty { pasteMarked(); return }
         guard let item = flatItems.first(where: { $0.id == selectedID }) ?? flatItems.first else { return }
         model.paste(item)
     }
+
+    // MARK: - Selecció múltiple
+
+    var markedItems: [ClipItem] {
+        // En l'ordre en què es van copiar (el més antic primer): 5 captures seguides surten en ordre.
+        model.store.items.filter { marked.contains($0.id) }.sorted { $0.createdAt < $1.createdAt }
+    }
+
+    var markedImageCount: Int { markedItems.filter { $0.kind == .image }.count }
+
+    func pasteMarked() {
+        let items = markedItems
+        guard !items.isEmpty else { return }
+        marked.removeAll()
+        model.paste(items)
+    }
+
+    /// ⌘clic: marca o desmarca un element.
+    func toggleMark(_ item: ClipItem) {
+        // En començar una selecció múltiple, l'element que ja estava seleccionat també hi entra.
+        if marked.isEmpty, let current = selectedID, current != item.id { marked.insert(current) }
+        if marked.contains(item.id) { marked.remove(item.id) } else { marked.insert(item.id) }
+        selectedID = item.id
+        anchorID = item.id
+    }
+
+    /// ⇧clic: marca tots els elements entre el seleccionat i aquest.
+    func markRange(to item: ClipItem) {
+        let items = flatItems
+        let from = items.firstIndex { $0.id == (anchorID ?? selectedID) } ?? 0
+        guard let to = items.firstIndex(where: { $0.id == item.id }) else { return }
+        items[min(from, to)...max(from, to)].forEach { marked.insert($0.id) }
+        anchorID = items[from].id
+        selectedID = item.id
+    }
+
+    /// ⇧↑ / ⇧↓: amplia la selecció.
+    func extendMark(by delta: Int) {
+        let items = flatItems
+        guard !items.isEmpty else { return }
+        let current = items.firstIndex { $0.id == selectedID } ?? 0
+        marked.insert(items[current].id)
+        let next = min(max(current + delta, 0), items.count - 1)
+        selectedID = items[next].id
+        marked.insert(items[next].id)
+    }
+
+    /// ⌘A: marca tot el que es veu (amb el filtre i la cerca actuals).
+    func markAll() {
+        marked = Set(flatItems.map(\.id))
+    }
+
+    func clearMarks() { marked.removeAll() }
 
     func activate(index: Int) {
         let items = flatItems
@@ -123,6 +182,14 @@ final class PanelViewModel {
     }
 
     func saveSelectedImage() {
+        if markedImageCount > 0 {
+            let images = markedItems.filter { $0.kind == .image }
+            let sources = images.compactMap { item in model.store.imageURL(for: item).map { (item, $0) } }
+            marked.removeAll()
+            onClose?()
+            ImageExporter.saveToDownloads(sources)
+            return
+        }
         guard let item = flatItems.first(where: { $0.id == selectedID }) else { return }
         saveImage(item)
     }
@@ -140,6 +207,7 @@ final class PanelViewModel {
     }
 
     func delete(_ id: UUID) {
+        marked.remove(id)
         let items = flatItems
         let index = items.firstIndex { $0.id == id } ?? 0
         model.store.delete(id)

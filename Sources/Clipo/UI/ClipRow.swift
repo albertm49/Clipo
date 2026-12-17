@@ -5,8 +5,11 @@ struct ClipRow: View {
     let item: ClipItem
     let shortcutIndex: Int?
     let isSelected: Bool
+    var isMarked: Bool = false
     let imageURL: URL?
     var onActivate: () -> Void
+    var onToggleMark: () -> Void = {}
+    var onPaste: (() -> Void)?
     var onTogglePin: () -> Void
     var onDelete: () -> Void
     var onSaveImage: () -> Void = {}
@@ -16,6 +19,18 @@ struct ClipRow: View {
     var body: some View {
         HStack(spacing: 12) {
             LeadingTile(item: item, imageURL: imageURL)
+                .overlay(alignment: .topLeading) {
+                    if isMarked {
+                        Image(systemName: "checkmark.circle.fill")
+                            .font(.system(size: 15, weight: .semibold))
+                            .symbolRenderingMode(.palette)
+                            .foregroundStyle(.white, Color.accentColor)
+                            .background(Circle().fill(.white).padding(2))
+                            .offset(x: -5, y: -5)
+                            .transition(.scale.combined(with: .opacity))
+                    }
+                }
+                .animation(Theme.quick, value: isMarked)
 
             VStack(alignment: .leading, spacing: 3) {
                 Text(item.previewText)
@@ -36,7 +51,7 @@ struct ClipRow: View {
         .padding(.vertical, 8)
         .background(
             RoundedRectangle(cornerRadius: Theme.rowRadius, style: .continuous)
-                .fill(isSelected ? Theme.selectedFill : (isHovering ? Theme.hoverFill : .clear))
+                .fill(isSelected || isMarked ? Theme.selectedFill : (isHovering ? Theme.hoverFill : .clear))
         )
         .overlay(
             RoundedRectangle(cornerRadius: Theme.rowRadius, style: .continuous)
@@ -50,7 +65,8 @@ struct ClipRow: View {
         .modifier(ImageDrag(item: item, imageURL: imageURL))
         .help(item.kind == .image ? "Imatge" : String((item.text ?? "").prefix(600)))
         .contextMenu {
-            Button("Enganxa", action: onActivate)
+            Button("Enganxa", action: onPaste ?? onActivate)
+            Button(isMarked ? "Treu de la selecció" : "Afegeix a la selecció", action: onToggleMark)
             Button(item.pinned ? "Desfixa" : "Fixa", action: onTogglePin)
             if item.kind == .image {
                 Button("Desa a Descàrregues", action: onSaveImage)
@@ -61,7 +77,7 @@ struct ClipRow: View {
         .accessibilityElement(children: .combine)
         .accessibilityLabel("\(item.kind.label): \(item.previewText)")
         .accessibilityHint("Prem Retorn per enganxar")
-        .accessibilityAddTraits(isSelected ? [.isSelected, .isButton] : .isButton)
+        .accessibilityAddTraits(isSelected || isMarked ? [.isSelected, .isButton] : .isButton)
     }
 
     private var metadata: some View {

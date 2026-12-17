@@ -96,11 +96,26 @@ final class AppModel {
         store.touch(item.id)
     }
 
+    /// Diversos elements de cop (selecció múltiple).
+    func paste(_ items: [ClipItem]) {
+        guard items.count > 1 else {
+            if let item = items.first { paste(item) }
+            return
+        }
+        PasteService.write(many: items.map { ($0, store.imageURL(for: $0)) })
+        monitor.markOwnWrite()
+        panel?.hide()
+        autoPasteIfEnabled()
+    }
+
     /// Copia, tanca el panell i (si està activat) simula ⌘V a l'app de davant.
     func paste(_ item: ClipItem) {
         copy(item)
         panel?.hide()
+        autoPasteIfEnabled()
+    }
 
+    private func autoPasteIfEnabled() {
         guard UserDefaults.standard.bool(forKey: Prefs.autoPaste) else { return }
         guard PasteService.isAccessibilityTrusted else {
             PasteService.requestAccessibility()
