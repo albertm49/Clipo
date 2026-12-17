@@ -44,9 +44,11 @@ final class HistoryStore {
         ))
     }
 
-    func addImage(_ png: Data, source: ClipSource?) {
+    /// Retorna l'id de l'element nou (nil si ja existia o no s'ha pogut desar).
+    @discardableResult
+    func addImage(_ png: Data, source: ClipSource?) -> UUID? {
         let hash = Self.sha256(png)
-        if bumpIfExists(hash: hash, source: source) { return }
+        if bumpIfExists(hash: hash, source: source) { return nil }
 
         let id = UUID()
         let fileName = "\(id.uuidString).png"
@@ -54,7 +56,7 @@ final class HistoryStore {
             try png.write(to: imagesDirectory.appendingPathComponent(fileName), options: .atomic)
         } catch {
             NSLog("Clipo: no s'ha pogut desar la imatge: \(error)")
-            return
+            return nil
         }
         let size = NSBitmapImageRep(data: png).map { CGSize(width: $0.pixelsWide, height: $0.pixelsHigh) }
         insert(ClipItem(
@@ -66,7 +68,21 @@ final class HistoryStore {
             sourceAppName: source?.name,
             sourceBundleID: source?.bundleID
         ))
+        return id
     }
+
+    /// Imatges que encara no s'han passat per l'OCR.
+    var imagesPendingOCR: [ClipItem] {
+        items.filter { $0.kind == .image && $0.ocrText == nil }
+    }
+
+    func setOCRText(_ text: String, for id: UUID) {
+        guard let index = items.firstIndex(where: { $0.id == id }) else { return }
+        items[index].ocrText = text
+        scheduleSave()
+    }
+
+    func item(_ id: UUID) -> ClipItem? { items.first { $0.id == id } }
 
     /// Duplicat consecutiu → s'ignora. Duplicat més antic → puja a dalt de tot (sense duplicar-lo).
     private func bumpIfExists(hash: String, source: ClipSource?) -> Bool {

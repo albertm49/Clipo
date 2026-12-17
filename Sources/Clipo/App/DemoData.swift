@@ -33,6 +33,15 @@ enum DemoData {
             text("Reunió de seguiment: dijous a les 10:30", "Calendari", 52),
         ]
 
+        if let png = sampleDocumentPNG() {
+            let id = UUID()
+            let file = "\(id.uuidString).png"
+            try? png.write(to: imagesDirectory.appendingPathComponent(file))
+            list.insert(ClipItem(id: id, kind: .image, imageFile: file,
+                                 imagePixelSize: CGSize(width: 900, height: 520),
+                                 contentHash: UUID().uuidString, createdAt: ago(1.5),
+                                 sourceAppName: "Captura de pantalla"), at: 2)
+        }
         if let png = sampleImagePNG() {
             let id = UUID()
             let file = "\(id.uuidString).png"
@@ -43,6 +52,32 @@ enum DemoData {
                                  sourceAppName: "Captura de pantalla"), at: 2)
         }
         return list
+    }
+
+    /// Una "captura" d'una factura, amb text perquè l'OCR el llegeixi.
+    private static func sampleDocumentPNG() -> Data? {
+        let w = 900, h = 520
+        guard let rep = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: w, pixelsHigh: h,
+                                         bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false,
+                                         colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0) else { return nil }
+        NSGraphicsContext.saveGraphicsState()
+        NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: rep)
+        NSColor.white.setFill(); NSRect(x: 0, y: 0, width: w, height: h).fill()
+        NSColor(srgbRed: 0.36, green: 0.42, blue: 1, alpha: 1).setFill()
+        NSRect(x: 0, y: h - 90, width: w, height: 90).fill()
+        func draw(_ s: String, _ x: CGFloat, _ y: CGFloat, _ size: CGFloat, _ weight: NSFont.Weight, _ color: NSColor = .black) {
+            (s as NSString).draw(at: NSPoint(x: x, y: y), withAttributes: [
+                .font: NSFont.systemFont(ofSize: size, weight: weight), .foregroundColor: color])
+        }
+        draw("FACTURA 2026-0142", 40, CGFloat(h) - 65, 34, .bold, .white)
+        draw("Estudi Mercè · Carrer de la Mercè 12, Barcelona", 40, 360, 22, .regular, .darkGray)
+        draw("Disseny de la web", 40, 290, 26, .medium); draw("1.200,00 €", 680, 290, 26, .medium)
+        draw("Fotografia de producte", 40, 240, 26, .medium); draw("450,00 €", 705, 240, 26, .medium)
+        NSColor.lightGray.setFill(); NSRect(x: 40, y: 205, width: w - 80, height: 2).fill()
+        draw("Total", 40, 150, 30, .bold); draw("1.650,00 €", 665, 150, 30, .bold)
+        draw("Pagament abans del 15 de gener", 40, 60, 20, .regular, .darkGray)
+        NSGraphicsContext.restoreGraphicsState()
+        return rep.representation(using: .png, properties: [:])
     }
 
     /// Una "foto" sintètica: posta de sol amb muntanyes.

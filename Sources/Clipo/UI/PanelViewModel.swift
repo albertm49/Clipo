@@ -1,4 +1,4 @@
-import Foundation
+import AppKit
 import Observation
 
 enum KindFilter: String, CaseIterable, Identifiable {
@@ -8,13 +8,13 @@ enum KindFilter: String, CaseIterable, Identifiable {
 
     var label: String {
         switch self {
-        case .all: "Tot"
-        case .pinned: "Fixats"
-        case .text: "Text"
-        case .url: "Enllaços"
-        case .code: "Codi"
-        case .color: "Colors"
-        case .image: "Imatges"
+        case .all: String(localized: "Tot")
+        case .pinned: String(localized: "Fixats")
+        case .text: String(localized: "Text")
+        case .url: String(localized: "Enllaços")
+        case .code: String(localized: "Codi")
+        case .color: String(localized: "Colors")
+        case .image: String(localized: "Imatges")
         }
     }
 
@@ -39,6 +39,8 @@ final class PanelViewModel {
     var selectedID: UUID?
     /// Elements marcats per enganxar-los tots junts (selecció múltiple).
     var marked: Set<UUID> = []
+    /// Vista prèvia en gran de l'element seleccionat.
+    var isPreviewing = false
     /// On comença la selecció amb ⇧ (per marcar rangs).
     @ObservationIgnored private var anchorID: UUID?
     /// S'incrementa per demanar a la vista que torni a posar el focus al cercador.
@@ -73,6 +75,7 @@ final class PanelViewModel {
         guard !q.isEmpty else { return true }
         let options: String.CompareOptions = [.caseInsensitive, .diacriticInsensitive]
         return (item.text?.range(of: q, options: options) != nil)
+            || (item.ocrText?.range(of: q, options: options) != nil) // text dins de les imatges
             || item.kind.label.range(of: q, options: options) != nil
             || (item.sourceAppName?.range(of: q, options: options) != nil)
     }
@@ -83,6 +86,7 @@ final class PanelViewModel {
         query = ""
         filter = .all
         marked.removeAll()
+        isPreviewing = false
         selectFirst()
         focusToken &+= 1
     }
@@ -103,6 +107,34 @@ final class PanelViewModel {
         if !marked.isEmpty { pasteMarked(); return }
         guard let item = flatItems.first(where: { $0.id == selectedID }) ?? flatItems.first else { return }
         model.paste(item)
+    }
+
+    var selectedItem: ClipItem? {
+        flatItems.first { $0.id == selectedID }
+    }
+
+    // MARK: - Vista prèvia, text de les imatges, cua
+
+    func togglePreview() {
+        guard selectedItem != nil || isPreviewing else { return }
+        isPreviewing.toggle()
+    }
+
+    func copyTextOfSelected() {
+        guard let item = selectedItem else { return }
+        copyText(of: item)
+    }
+
+    func copyText(of item: ClipItem) {
+        guard item.kind == .image else { NSSound.beep(); return }
+        Task { await model.copyRecognizedText(of: item) }
+    }
+
+    /// Envia els elements marcats (o el seleccionat) a la cua d'enganxar.
+    func startQueue() {
+        let items = marked.isEmpty ? (selectedItem.map { [$0] } ?? []) : markedItems
+        marked.removeAll()
+        model.startQueue(items)
     }
 
     // MARK: - Selecció múltiple

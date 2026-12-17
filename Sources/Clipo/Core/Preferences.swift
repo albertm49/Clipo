@@ -8,6 +8,8 @@ enum Prefs {
     static let autoPaste = "autoPaste"
     /// Dies que es conserven els elements no fixats (0 = per sempre).
     static let retentionDays = "retentionDays"
+    /// Llista d'apps ignorades (JSON de [IgnoredApp]).
+    static let ignoredApps = "ignoredApps"
 
     static let maxItemsOptions = [25, 50, 100, 200, 500]
     static let retentionDaysOptions = [1, 2, 7, 30, 0]

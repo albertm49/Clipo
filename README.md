@@ -32,6 +32,12 @@ Clipo is a small menu bar app that keeps a history of everything you copy: text,
 - **Understands what you copy.** Links, code, colours (`#5B6BFF`) and images are detected and shown with an icon, colour swatch or thumbnail.
 - **Respects your passwords.** Items that password managers mark as confidential are never saved, and text that looks like a key or token can be skipped.
 - **Doesn't pile up.** Items older than 2 days are deleted automatically (configurable). Pinned items 📌 stay.
+- **Reads text in your screenshots.** Clipo recognises the text in every image (on-device, no internet), so you can search screenshots by what they say and copy that text with ⌘T.
+- **Paste queue.** Mark several items and send them to the queue (⌥↩): each ⌘V in any app pastes the next one. Perfect for filling in forms.
+- **Big preview.** Press ⇥ to see the whole image or text before pasting.
+- **Your shortcuts.** Every action's shortcut can be changed in Settings.
+- **Ignore apps.** Nothing you copy in the apps you choose (your bank, password managers…) is saved.
+- **Speaks your language.** English, Spanish and Catalan, following your Mac's language.
 - **Works with your iPhone.** Things you copy on your iPhone or iPad arrive through Apple's Universal Clipboard and are saved too, marked as *iPhone o iPad*.
 - **Paste several at once.** Select multiple items with ⇧↑↓, ⌘-click or ⌘A and paste them all together: perfect for five screenshots in a row.
 - **Images, your way.** Paste them, drag them straight into a website or Finder as a `.png`, or save them to Downloads with ⌘S.
@@ -49,7 +55,7 @@ Clipo is a small menu bar app that keeps a history of everything you copy: text,
 
 Prefer to build it yourself? `git clone https://github.com/albertm49/Clipo.git && cd Clipo && ./scripts/install.sh` (needs Xcode or the Command Line Tools).
 
-The interface is currently in Catalan. Built with Swift, SwiftUI and AppKit, with no external dependencies. Released under the [MIT License](LICENSE).
+The interface follows your Mac's language: English, Spanish or Catalan. Built with Swift, SwiftUI and AppKit, with no external dependencies. Released under the [MIT License](LICENSE).
 
 ---
 
@@ -63,6 +69,10 @@ Prems **⌘⇧V**, tries l'element i el tornes a tenir a punt per enganxar.
 - **Ràpid amb el teclat.** S'obre amb una drecera, cerques escrivint i enganxes amb Retorn o ⌘1…⌘9.
 - **Entén el que copies.** Detecta si és un enllaç, codi, un color (`#5B6BFF`) o una imatge i ho mostra amb icona, mostra de color o miniatura.
 - **Respecta les contrasenyes.** No desa el que els gestors de contrasenyes marquen com a confidencial, i pot ignorar textos que semblin claus o tokens.
+- **Llegeix el text de les captures.** Pots cercar una captura pel que hi diu i copiar-ne el text.
+- **Cua d'enganxar.** Cada ⌘V enganxa el següent element: ideal per omplir formularis.
+- **Tu tries les tecles.** Totes les dreceres es poden canviar.
+- **En el teu idioma.** Català, castellà i anglès, segons l'idioma del Mac.
 - **No acumula.** Esborra sol els elements de més de 2 dies (configurable). El que fixes 📌 es queda.
 
 ## Com funciona
@@ -92,6 +102,34 @@ Has fet 5 captures seguides i les vols enganxar totes? Marca-les i enganxa-les j
 
 Si marques només textos, s'enganxen un per línia.
 
+### Vista prèvia
+
+Prem **⇥** (tabulador) per veure l'element seleccionat en gran: la imatge sencera, el text complet o el color amb els seus valors. Amb ↑↓ passes d'un element a l'altre sense sortir de la vista prèvia, i **esc** et torna a la llista.
+
+<p align="center">
+  <img src="docs/vista-previa.png" width="560" alt="Vista prèvia d'una captura amb el text reconegut a sota">
+</p>
+
+### Text de les captures (OCR)
+
+Clipo llegeix el text de cada imatge que copies, amb el reconeixement de text del mateix Mac (no s'envia res a internet). Gràcies a això:
+
+- **Pots cercar captures pel que hi diu.** Escriu «factura» i surten les captures on apareix aquesta paraula.
+- **Pots copiar-ne el text** amb **⌘T**, o des de la vista prèvia amb el botó *Copia el text*. El text copiat també es guarda a l'historial.
+
+Les imatges amb text porten l'etiqueta *Té text* a la llista.
+
+### Cua d'enganxar
+
+Per omplir un formulari amb coses que has copiat abans (nom, adreça, telèfon…):
+
+1. Marca els elements (⇧↑↓, ⌘clic…) i prem **⌥↩**.
+2. Ves al formulari i prem **⌘V**: s'enganxa el primer. Torna a prémer **⌘V** al camp següent: s'enganxa el segon. I així successivament.
+
+Mentre la cua està activa, a baix de la pantalla surt un rètol amb per on vas i el que s'enganxarà ara. Des d'aquí pots saltar un element o aturar la cua. També s'atura sola quan s'acaba o quan copies una altra cosa. Els elements s'enganxen en l'ordre en què els vas copiar.
+
+La cua necessita el permís d'**Accessibilitat** (*Configuració del Sistema → Privadesa i seguretat → Accessibilitat*), perquè Clipo ha de saber quan prems ⌘V en una altra app. Clipo només ho escolta: no llegeix res més del que escrius.
+
 ### Des del iPhone o l'iPad
 
 Gràcies al **Porta-retalls universal** d'Apple, el que copies al iPhone o a l'iPad arriba sol al Mac, i Clipo també ho guarda. A la llista surt amb la icona d'un iPhone i l'etiqueta *iPhone o iPad*. El sistema esborra el contingut copiat a l'iPhone al cap d'uns 2 minuts, però a Clipo es queda.
@@ -107,17 +145,28 @@ Si continua fallant, desactiva i torna a activar Handoff en tots dos dispositius
 
 ### Dreceres
 
+Totes les accions tenen una drecera que pots **canviar a Configuració → Dreceres**: hi fas clic, prems la combinació nova i ja està. Si la combinació ja la feia servir una altra acció, Clipo te n'avisa. Aquestes són les dreceres per defecte:
+
 | Tecla | Acció |
 |---|---|
 | ⌘⇧V | Obre / tanca el panell (des de qualsevol app) |
 | ↑ ↓ | Navega per la llista |
 | ↩ | Copia (o enganxa, si l'auto-enganxat està actiu) |
+| ⌥↩ | Envia la selecció a la cua d'enganxar |
+| ⇥ | Vista prèvia |
+| ⌘T | Copia el text d'una imatge |
 | ⌘1 … ⌘9 | Enganxa l'element número N |
-| ⇧↑ ⇧↓ · ⌘clic · ⌘A | Selecciona diversos elements |
+| ⇧↑ ⇧↓ · ⌘clic · ⌘A | Selecciona diversos elements (⌘A: tots) |
 | ⌘P | Fixa / desfixa |
 | ⌘S | Desa la imatge (o les imatges marcades) a Descàrregues |
 | ⌘⌫ | Esborra l'element |
-| esc | Esborra la cerca, o tanca el panell |
+| esc | Torna enrere: tanca la vista prèvia, desmarca, esborra la cerca o tanca el panell |
+
+Les fixes, que no es poden canviar, són ↑↓, ⇧↑↓, esc i ⌘1…⌘9.
+
+<p align="center">
+  <img src="docs/dreceres.png" width="460" alt="Configuració de les dreceres">
+</p>
 
 ### Configuració
 
@@ -129,6 +178,10 @@ Des de la icona de la barra de menú → *Configuració…*:
 - Esborrar automàticament després d'1, 2, 7 o 30 dies (o mai)
 - Enganxar automàticament (demana el permís d'Accessibilitat)
 - Ignorar possibles contrasenyes i claus, i esborrar les que ja s'hagin desat
+- **Apps ignorades**: Clipo no desa res del que copiïs en aquestes apps. D'entrada hi ha els gestors de contrasenyes més habituals, i pots afegir-hi qualsevol altra app (la del banc, per exemple)
+- **Dreceres**: canvia la tecla de qualsevol acció
+
+L'idioma de Clipo és el del Mac (català, castellà o anglès). Per triar-ne un altre només per a Clipo: *Configuració del Sistema → General → Idioma i regió → Aplicacions*.
 
 ## Instal·lació
 
@@ -178,22 +231,32 @@ Per tornar com estava: `./scripts/restaura-captures.sh` (o ⌘⇧5 → Opcions �
 
 ```bash
 swift build                          # compila
-swift test                           # tests del classificador i del detector de secrets
+swift test                           # tests (classificador, secrets, dreceres, OCR)
 ./scripts/build-app.sh               # genera build/Clipo.app
 open build/Clipo.app --args --show   # obre el panell en arrencar
 open -n build/Clipo.app --args --demo --show   # historial d'exemple (per a captures)
+open -n build/Clipo.app --args --demo --show --preview        # …amb la vista prèvia oberta
+open -n build/Clipo.app --args --demo --settings=shortcuts    # Configuració (general, shortcuts, privacy)
+open -n build/Clipo.app --args --demo --show -AppleLanguages "(en)"  # en un altre idioma
 swift scripts/make-icon.swift        # regenera el logo i la icona de l'app
 ./scripts/release.sh                 # build/Clipo.zip universal per a una Release
+```
+
+**Traduccions.** El català és l'idioma base: els textos són al codi. L'anglès i el castellà són a `Resources/{en,es}.lproj/Localizable.strings`, amb el text català com a clau. Per comprovar que no falta cap traducció:
+
+```bash
+swift build -Xswiftc -emit-localized-strings -Xswiftc -emit-localized-strings-path -Xswiftc /tmp/clipo-strings
+python3 scripts/check-localizations.py /tmp/clipo-strings
 ```
 
 ```
 Sources/Clipo/
 ├── App/        ClipoApp (barra de menú + Configuració), AppModel (orquestrador), DemoData
-├── Core/       ClipItem, ContentClassifier, SecretDetector, Preferences
+├── Core/       ClipItem, ContentClassifier, SecretDetector, Preferences, Shortcuts, IgnoredApps
 ├── Services/   PasteboardMonitor, HistoryStore, HotKeyManager, PasteService,
-│               ImageExporter, ThumbnailCache, LoginItem
+│               ImageExporter, ThumbnailCache, LoginItem, PasteQueue, TextRecognizer
 └── UI/         FloatingPanel, PanelController, PanelViewModel, ClipboardView, ClipRow,
-                MenuBarContent, SettingsView, Theme
+                ClipPreview, QueueHUD, ShortcutRecorder, MenuBarContent, SettingsView, Theme
 ```
 
 Fet amb Swift, SwiftUI i AppKit, sense dependències externes.

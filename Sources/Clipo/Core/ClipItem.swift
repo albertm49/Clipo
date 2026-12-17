@@ -8,11 +8,11 @@ enum ClipKind: String, Codable, CaseIterable, Identifiable {
 
     var label: String {
         switch self {
-        case .text: "Text"
-        case .url: "Enllaç"
-        case .code: "Codi"
-        case .color: "Color"
-        case .image: "Imatge"
+        case .text: String(localized: "Text")
+        case .url: String(localized: "Enllaç")
+        case .code: String(localized: "Codi")
+        case .color: String(localized: "Color")
+        case .image: String(localized: "Imatge")
         }
     }
 
@@ -41,6 +41,8 @@ struct ClipItem: Identifiable, Codable, Equatable {
     var pinned: Bool
     var sourceAppName: String?
     var sourceBundleID: String?
+    /// Text llegit de la imatge (OCR). nil = encara no s'ha llegit; "" = no en té.
+    var ocrText: String?
 
     init(
         id: UUID = UUID(),
@@ -52,7 +54,8 @@ struct ClipItem: Identifiable, Codable, Equatable {
         createdAt: Date = .now,
         pinned: Bool = false,
         sourceAppName: String? = nil,
-        sourceBundleID: String? = nil
+        sourceBundleID: String? = nil,
+        ocrText: String? = nil
     ) {
         self.id = id
         self.kind = kind
@@ -64,7 +67,11 @@ struct ClipItem: Identifiable, Codable, Equatable {
         self.pinned = pinned
         self.sourceAppName = sourceAppName
         self.sourceBundleID = sourceBundleID
+        self.ocrText = ocrText
     }
+
+    /// La imatge té text reconegut.
+    var hasRecognizedText: Bool { !(ocrText ?? "").isEmpty }
 
     /// Copiat en un iPhone/iPad (o un altre Mac) via el Porta-retalls universal.
     var isFromOtherDevice: Bool { sourceBundleID == "clipo.universal-clipboard" }
@@ -73,8 +80,11 @@ struct ClipItem: Identifiable, Codable, Equatable {
     var previewText: String {
         switch kind {
         case .image:
-            if let s = imagePixelSize { return "Imatge · \(Int(s.width))×\(Int(s.height))" }
-            return "Imatge"
+            if let s = imagePixelSize {
+                let size = "\(Int(s.width))×\(Int(s.height))" // sense separador de milers
+                return String(localized: "Imatge · \(size)")
+            }
+            return String(localized: "Imatge")
         case .code:
             return String((text ?? "").trimmingCharacters(in: .whitespacesAndNewlines).prefix(400))
         default:

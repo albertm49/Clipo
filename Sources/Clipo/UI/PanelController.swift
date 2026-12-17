@@ -38,6 +38,13 @@ final class PanelController: NSObject, NSWindowDelegate {
         viewModel.onClose = { [weak self] in self?.hide() }
     }
 
+    /// Desenvolupament (captures): obre la vista prèvia de la primera imatge.
+    func showFirstImagePreview() {
+        guard let image = viewModel.flatItems.first(where: { $0.kind == .image }) else { return }
+        viewModel.selectedID = image.id
+        viewModel.isPreviewing = true
+    }
+
     var isVisible: Bool { panel.isVisible }
 
     func toggle() { isVisible ? hide() : show() }
@@ -96,9 +103,9 @@ final class PanelController: NSObject, NSWindowDelegate {
     }
 
     /// Retorna `true` si l'esdeveniment s'ha consumit.
+    /// Les tecles de navegació són fixes; la resta d'accions es poden canviar a Configuració → Dreceres.
     private func handleKey(_ event: NSEvent) -> Bool {
-        let flags = event.modifierFlags.intersection(.deviceIndependentFlagsMask)
-        let command = flags.contains(.command)
+        let flags = event.modifierFlags.intersection(KeyCombo.relevantFlags)
         let shift = flags.contains(.shift)
 
         switch Int(event.keyCode) {
@@ -106,26 +113,44 @@ final class PanelController: NSObject, NSWindowDelegate {
         case 126 where shift: viewModel.extendMark(by: -1); return true // ⇧↑
         case 125: viewModel.move(by: 1); return true            // ↓
         case 126: viewModel.move(by: -1); return true           // ↑
-        case 36, 76: viewModel.activateSelected(); return true  // ↩ / Enter del teclat numèric
+        case 76: viewModel.activateSelected(); return true      // Enter del teclat numèric
         case 53:                                                // esc
-            if !viewModel.marked.isEmpty { viewModel.clearMarks() }
-            else if !viewModel.query.isEmpty { viewModel.query = "" } else { hide() }
+            if viewModel.isPreviewing { viewModel.isPreviewing = false }
+            else if !viewModel.marked.isEmpty { viewModel.clearMarks() }
+            else if !viewModel.query.isEmpty { viewModel.query = "" }
+            else { hide() }
             return true
-        case 51 where command: viewModel.deleteSelected(); return true // ⌘⌫
         default: break
         }
 
-        guard command, let chars = event.charactersIgnoringModifiers?.lowercased() else { return false }
+        if let action = ShortcutStore.shared.action(matching: event, global: false) {
+            perform(action)
+            return true
+        }
+
+        guard flags == .command, let chars = event.charactersIgnoringModifiers?.lowercased() else { return false }
         switch chars {
-        case "p": viewModel.togglePinSelected(); return true
         case "w": hide(); return true
-        case "s": viewModel.saveSelectedImage(); return true
-        case "a": viewModel.markAll(); return true
         case _ where chars.count == 1 && ("1"..."9").contains(chars):
             viewModel.activate(index: Int(chars)! - 1)
             return true
         default:
             return false
+        }
+    }
+
+    private func perform(_ action: ShortcutAction) {
+        switch action {
+        case .paste: viewModel.activateSelected()
+        case .queue: viewModel.startQueue()
+        case .preview: viewModel.togglePreview()
+        case .copyText: viewModel.copyTextOfSelected()
+        case .pin: viewModel.togglePinSelected()
+        case .save: viewModel.saveSelectedImage()
+        case .selectAll: viewModel.markAll()
+        case .delete: viewModel.deleteSelected()
+        case .openPanel: hide()
+        case .stopQueue: break
         }
     }
 }

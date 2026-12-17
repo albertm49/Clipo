@@ -90,6 +90,16 @@ struct ClipboardView: View {
 
     @ViewBuilder
     private var content: some View {
+        if vm.isPreviewing, let item = vm.selectedItem {
+            ClipPreview(item: item, imageURL: model.store.imageURL(for: item),
+                        onCopyText: { vm.copyText(of: item) })
+        } else {
+            list
+        }
+    }
+
+    @ViewBuilder
+    private var list: some View {
         let pinned = vm.pinnedItems
         let recent = vm.recentItems
 
@@ -153,7 +163,9 @@ struct ClipboardView: View {
                 onPaste: { vm.clearMarks(); vm.activate(item) },
                 onTogglePin: { vm.togglePin(item) },
                 onDelete: { vm.delete(item.id) },
-                onSaveImage: { vm.saveImage(item) }
+                onSaveImage: { vm.saveImage(item) },
+                onPreview: { vm.selectedID = item.id; vm.isPreviewing = true },
+                onCopyText: { vm.copyText(of: item) }
             )
             .id(item.id)
         }
@@ -163,38 +175,56 @@ struct ClipboardView: View {
 
     private var footer: some View {
         let autoPaste = UserDefaults.standard.bool(forKey: Prefs.autoPaste)
+        let selected = vm.selectedItem
         return HStack(spacing: 14) {
-            if vm.marked.isEmpty {
+            if vm.isPreviewing {
+                KeyHint(key: "↑↓", label: "Canvia")
+                hint(.paste, autoPaste ? "Enganxa" : "Copia")
+                if selected?.hasRecognizedText == true { hint(.copyText, "Copia el text") }
+                if selected?.kind == .image { hint(.save, "Desa") }
+                Spacer()
+                KeyHint(key: "esc", label: "Torna a la llista")
+            } else if vm.marked.isEmpty {
                 KeyHint(key: "↑↓", label: "Navega")
-                KeyHint(key: "↩", label: autoPaste ? "Enganxa" : "Copia")
+                hint(.paste, autoPaste ? "Enganxa" : "Copia")
+                hint(.preview, "Vista prèvia")
                 KeyHint(key: "⇧↑↓", label: "Diversos")
-                KeyHint(key: "⌘P", label: "Fixa")
-                if vm.selectedIsImage { KeyHint(key: "⌘S", label: "Desa") }
+                if selected?.hasRecognizedText == true { hint(.copyText, "Text") }
                 Spacer()
                 KeyHint(key: "esc", label: "Tanca")
             } else {
                 Label("\(vm.marked.count) seleccionats", systemImage: "checkmark.circle.fill")
                     .font(.system(size: 11.5, weight: .semibold))
                     .foregroundStyle(Color.accentColor)
-                KeyHint(key: "↩", label: autoPaste ? "Enganxa-ho tot" : "Copia-ho tot")
-                if vm.markedImageCount > 0 { KeyHint(key: "⌘S", label: "Desa-les") }
-                KeyHint(key: "⌘A", label: "Tot")
+                hint(.paste, autoPaste ? "Enganxa-ho tot" : "Copia-ho tot")
+                hint(.queue, "En cua")
+                if vm.markedImageCount > 0 { hint(.save, "Desa-les") }
                 Spacer()
                 KeyHint(key: "esc", label: "Desmarca")
             }
         }
+        .lineLimit(1)
         .padding(.horizontal, 14)
         .frame(height: 34)
         .animation(Theme.quick, value: vm.marked.isEmpty)
+    }
+
+    /// Pista del peu amb la drecera configurada (si l'acció no en té, no es mostra).
+    @ViewBuilder
+    private func hint(_ action: ShortcutAction, _ label: LocalizedStringKey) -> some View {
+        if let key = model.shortcuts.display(action) {
+            KeyHint(key: key, label: label)
+        }
     }
 }
 
 // MARK: - Components petits
 
 private struct SectionHeader: View {
-    let title: String
+    let title: LocalizedStringKey
     var body: some View {
-        Text(title.uppercased())
+        Text(title)
+            .textCase(.uppercase)
             .font(.system(size: 10.5, weight: .semibold))
             .tracking(0.6)
             .foregroundStyle(.tertiary)
@@ -242,7 +272,7 @@ private struct CaptureStatusButton: View {
                 Circle()
                     .fill(isOn ? Color.green : Color.orange)
                     .frame(width: 7, height: 7)
-                Text(isOn ? "Capturant" : "En pausa")
+                Text(isOn ? LocalizedStringKey("Capturant") : LocalizedStringKey("En pausa"))
                     .font(.system(size: 11, weight: .medium))
                     .foregroundStyle(.secondary)
             }
@@ -252,14 +282,14 @@ private struct CaptureStatusButton: View {
             .contentShape(Capsule())
         }
         .buttonStyle(.plain)
-        .help(isOn ? "Pausa la captura" : "Reprèn la captura")
-        .accessibilityLabel(isOn ? "Captura activa. Prem per pausar" : "Captura en pausa. Prem per reprendre")
+        .help(isOn ? LocalizedStringKey("Pausa la captura") : LocalizedStringKey("Reprèn la captura"))
+        .accessibilityLabel(isOn ? LocalizedStringKey("Captura activa. Prem per pausar") : LocalizedStringKey("Captura en pausa. Prem per reprendre"))
     }
 }
 
 private struct KeyHint: View {
     let key: String
-    let label: String
+    let label: LocalizedStringKey
 
     var body: some View {
         HStack(spacing: 5) {
@@ -278,9 +308,9 @@ private struct KeyHint: View {
 
 private struct EmptyStateView: View {
     let symbol: String
-    let title: String
-    let message: String
-    var actionTitle: String? = nil
+    let title: LocalizedStringKey
+    let message: LocalizedStringKey
+    var actionTitle: LocalizedStringKey? = nil
     var action: (() -> Void)? = nil
 
     var body: some View {

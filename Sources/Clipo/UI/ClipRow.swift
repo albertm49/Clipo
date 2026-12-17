@@ -13,6 +13,8 @@ struct ClipRow: View {
     var onTogglePin: () -> Void
     var onDelete: () -> Void
     var onSaveImage: () -> Void = {}
+    var onPreview: () -> Void = {}
+    var onCopyText: () -> Void = {}
 
     @State private var isHovering = false
 
@@ -63,12 +65,16 @@ struct ClipRow: View {
         }
         .onTapGesture(perform: onActivate)
         .modifier(ImageDrag(item: item, imageURL: imageURL))
-        .help(item.kind == .image ? "Imatge" : String((item.text ?? "").prefix(600)))
+        .help(item.kind == .image ? item.previewText : String((item.text ?? "").prefix(600)))
         .contextMenu {
             Button("Enganxa", action: onPaste ?? onActivate)
-            Button(isMarked ? "Treu de la selecció" : "Afegeix a la selecció", action: onToggleMark)
-            Button(item.pinned ? "Desfixa" : "Fixa", action: onTogglePin)
+            Button("Vista prèvia", action: onPreview)
+            Button(isMarked ? LocalizedStringKey("Treu de la selecció") : LocalizedStringKey("Afegeix a la selecció"), action: onToggleMark)
+            Button(item.pinned ? LocalizedStringKey("Desfixa") : LocalizedStringKey("Fixa"), action: onTogglePin)
             if item.kind == .image {
+                if item.hasRecognizedText {
+                    Button("Copia el text de la imatge", action: onCopyText)
+                }
                 Button("Desa a Descàrregues", action: onSaveImage)
             }
             Divider()
@@ -86,6 +92,12 @@ struct ClipRow: View {
             Text(item.kind.label)
                 .fontWeight(.medium)
                 .foregroundStyle(item.kind.tint)
+            if item.hasRecognizedText {
+                dot
+                Label("Té text", systemImage: "text.viewfinder")
+                    .labelStyle(.titleAndIcon)
+                    .help("Clipo ha llegit el text d'aquesta imatge: el pots cercar i copiar")
+            }
             if item.kind == .color, let rgb = HexColor.rgbString(item.text ?? "") {
                 dot
                 Text(rgb).monospacedDigit()
@@ -93,7 +105,7 @@ struct ClipRow: View {
             if let app = item.sourceAppName {
                 dot
                 if item.isFromOtherDevice {
-                    Label(app, systemImage: "iphone").labelStyle(.titleAndIcon).lineLimit(1)
+                    Label("iPhone o iPad", systemImage: "iphone").labelStyle(.titleAndIcon).lineLimit(1)
                 } else {
                     Text(app).lineLimit(1)
                 }
@@ -123,8 +135,8 @@ struct ClipRow: View {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .help(item.pinned ? "Desfixa (⌘P)" : "Fixa (⌘P)")
-                .accessibilityLabel(item.pinned ? "Desfixa" : "Fixa")
+                .help(item.pinned ? LocalizedStringKey("Desfixa") : LocalizedStringKey("Fixa"))
+                .accessibilityLabel(item.pinned ? LocalizedStringKey("Desfixa") : LocalizedStringKey("Fixa"))
                 .transition(.opacity)
             }
             if let shortcutIndex {
