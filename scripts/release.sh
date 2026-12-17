@@ -13,3 +13,6 @@ VERSION=$(/usr/libexec/PlistBuddy -c "Print CFBundleShortVersionString" Resource
 echo "✓ build/Clipo.zip (versió $VERSION) — $(du -h build/Clipo.zip | cut -f1)"
 lipo -info build/Clipo.app/Contents/MacOS/Clipo
 codesign --verify --deep --strict build/Clipo.app && echo "✓ Firma correcta"
+codesign -dv build/Clipo.app 2>&1 | grep -q "runtime" && echo "✓ Hardened runtime actiu"
+# Empremta per publicar a les notes de la Release: qui baixa el zip pot comprovar que és l'original.
+shasum -a 256 build/Clipo.zip | tee build/Clipo.zip.sha256

@@ -30,13 +30,13 @@ Clipo is a small menu bar app that keeps a history of everything you copy: text,
 - **Private by design.** Your history never leaves your Mac: no accounts, no cloud, no analytics.
 - **Keyboard-first.** Open it with a shortcut, type to search, paste with Return or ⌘1…⌘9.
 - **Understands what you copy.** Links, code, colours (`#5B6BFF`) and images are detected and shown with an icon, colour swatch or thumbnail.
-- **Respects your passwords.** Items that password managers mark as confidential are never saved, and text that looks like a key or token can be skipped.
+- **Careful with passwords.** Items that password managers mark as confidential are never saved. Text that looks like a key, token or password is skipped, and in the text read from screenshots it's hidden as “••••••”. It's a safety net, not a guarantee: avoid copying passwords if you can.
 - **Doesn't pile up.** Items older than 2 days are deleted automatically (configurable). Pinned items 📌 stay.
 - **Reads text in your screenshots.** Clipo recognises the text in every image (on-device, no internet), so you can search screenshots by what they say and copy that text with ⌘T.
 - **Paste queue.** Mark several items and send them to the queue (⌥↩): each ⌘V in any app pastes the next one. Perfect for filling in forms.
 - **Big preview.** Press ⇥ to see the whole image or text before pasting.
 - **Your shortcuts.** Every action's shortcut can be changed in Settings.
-- **Ignore apps.** Nothing you copy in the apps you choose (your bank, password managers…) is saved.
+- **Ignore apps.** Nothing you copy while the apps you choose (your bank, password managers…) are in front is saved. Clipo detects the app in front, so copies from a browser extension count as the browser.
 - **Three languages.** English by default, plus Spanish and Catalan (*Settings → General → Language*).
 - **Works with your iPhone.** Things you copy on your iPhone or iPad arrive through Apple's Universal Clipboard and are saved too, marked as *iPhone o iPad*.
 - **Paste several at once.** Select multiple items with ⇧↑↓, ⌘-click or ⌘A and paste them all together: perfect for five screenshots in a row.
@@ -64,6 +64,8 @@ You can replay the tour any time from the menu bar icon → *How it works…*.
 
    You only need to do this once. Clipo then lives in the menu bar; press ⌘⇧V to open it.
 
+**Verify the download (optional):** each release lists the SHA-256 of `Clipo.zip`. Check it with `shasum -a 256 Clipo.zip`.
+
 Prefer to build it yourself? `git clone https://github.com/albertm49/Clipo.git && cd Clipo && ./scripts/install.sh` (needs Xcode or the Command Line Tools).
 
 The interface is in English by default; switch to Spanish, Catalan or your Mac's language in *Settings → General → Language*. Built with Swift, SwiftUI and AppKit, with no external dependencies. Released under the [MIT License](LICENSE).
@@ -79,7 +81,7 @@ Prems **⌘⇧V**, tries l'element i el tornes a tenir a punt per enganxar.
 - **Tot en local.** L'historial no surt mai del teu Mac: no hi ha comptes, ni núvol, ni analítiques.
 - **Ràpid amb el teclat.** S'obre amb una drecera, cerques escrivint i enganxes amb Retorn o ⌘1…⌘9.
 - **Entén el que copies.** Detecta si és un enllaç, codi, un color (`#5B6BFF`) o una imatge i ho mostra amb icona, mostra de color o miniatura.
-- **Respecta les contrasenyes.** No desa el que els gestors de contrasenyes marquen com a confidencial, i pot ignorar textos que semblin claus o tokens.
+- **Va amb compte amb les contrasenyes.** No desa mai el que els gestors de contrasenyes marquen com a confidencial. Ignora els textos que semblen claus, tokens o contrasenyes, i en el text llegit de les captures els tapa amb «••••••». És una xarxa de seguretat, no una garantia: si pots, evita copiar contrasenyes.
 - **Llegeix el text de les captures.** Pots cercar una captura pel que hi diu i copiar-ne el text.
 - **Cua d'enganxar.** Cada ⌘V enganxa el següent element: ideal per omplir formularis.
 - **Tu tries les tecles.** Totes les dreceres es poden canviar.
@@ -200,7 +202,7 @@ Des de la icona de la barra de menú → *Configuració…*:
 - Esborrar automàticament després d'1, 2, 7 o 30 dies (o mai)
 - Enganxar automàticament (demana el permís d'Accessibilitat)
 - Ignorar possibles contrasenyes i claus, i esborrar les que ja s'hagin desat
-- **Apps ignorades**: Clipo no desa res del que copiïs en aquestes apps. D'entrada hi ha els gestors de contrasenyes més habituals, i pots afegir-hi qualsevol altra app (la del banc, per exemple)
+- **Apps ignorades**: Clipo no desa res del que copiïs mentre aquestes apps són al davant (és aproximat: el que copiïs des d'una extensió del navegador compta com a navegador). D'entrada hi ha els gestors de contrasenyes més habituals, i pots afegir-hi qualsevol altra app (la del banc, per exemple)
 - **Dreceres**: canvia la tecla de qualsevol acció
 
 **Idioma:** Clipo surt en anglès per defecte. Per posar-lo en català o castellà (o que segueixi l'idioma del Mac): *Settings → General → Language · Idioma*, i després *Reinicia ara*.
@@ -216,7 +218,7 @@ Requisits: **macOS 14 o posterior**. Funciona en Macs amb Apple Silicon (M1, M2�
 
    Només cal fer-ho el primer cop. Després, Clipo viu a la barra de menú: prem ⌘⇧V per obrir-lo.
 
-Totes les versions són a [Releases](https://github.com/albertm49/Clipo/releases).
+Totes les versions són a [Releases](https://github.com/albertm49/Clipo/releases). Cada versió indica l'empremta SHA-256 del `Clipo.zip`: si vols comprovar que el que has baixat és l'original, executa `shasum -a 256 Clipo.zip` i compara-la.
 
 ### Compilar-lo tu mateix
 
@@ -234,8 +236,10 @@ Si fas servir l'auto-enganxat, és possible que macOS et torni a demanar el perm
 
 Tot és a `~/Library/Application Support/Clipo/`:
 
-- `history.json`: els textos i les dades de cada element (desat amb la protecció de fitxers de macOS)
+- `history.json`: els textos, el text llegit de les imatges i les dades de cada element
 - `images/`: les imatges, una per fitxer `.png`
+
+Només el teu usuari pot llegir aquesta carpeta: Clipo la crea amb permisos 700 i els fitxers amb 600. **L'historial no està xifrat**: qualsevol programa que funcioni amb el teu usuari el podria llegir, igual que la resta dels teus documents. Per això Clipo esborra sol el que és antic i no desa contrasenyes.
 
 Per començar de zero, tanca Clipo i esborra aquesta carpeta.
 

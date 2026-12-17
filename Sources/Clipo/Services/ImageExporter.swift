@@ -61,6 +61,14 @@ enum ImageExporter {
         }
     }
 
+    /// Esborra les còpies temporals d'un element (quan s'esborra o caduca).
+    static func removeTemporaryFiles(for id: UUID) {
+        let dir = FileManager.default.temporaryDirectory
+            .appendingPathComponent("ClipoDrag", isDirectory: true)
+            .appendingPathComponent(id.uuidString, isDirectory: true)
+        try? FileManager.default.removeItem(at: dir)
+    }
+
     /// Esborra les còpies temporals d'arrossegar (en arrencar).
     static func cleanTemporaryFiles() {
         let dir = FileManager.default.temporaryDirectory.appendingPathComponent("ClipoDrag", isDirectory: true)

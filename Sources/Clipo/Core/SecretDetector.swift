@@ -20,10 +20,28 @@ enum SecretDetector {
 
     static func looksSensitive(_ raw: String) -> Bool {
         let s = raw.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !s.isEmpty, s.count <= 8192 else { return false }
+        guard !s.isEmpty else { return false }
+        // Els formats coneguts es busquen sempre, encara que el text sigui llarg (un .env sencer…).
         let range = NSRange(s.startIndex..., in: s)
         if patterns.contains(where: { $0.firstMatch(in: s, range: range) != nil }) { return true }
         return looksLikePassword(s)
+    }
+
+    /// Tapa els secrets d'un text llarg (p. ex. el text llegit d'una captura) en lloc de descartar-lo:
+    /// les claus conegudes i les línies que semblen una contrasenya es substitueixen per "••••••".
+    static func redact(_ text: String) -> String {
+        var result = text
+        for pattern in patterns {
+            let range = NSRange(result.startIndex..., in: result)
+            result = pattern.stringByReplacingMatches(in: result, range: range, withTemplate: "••••••")
+        }
+        return result
+            .components(separatedBy: "\n")
+            .map { line in
+                let trimmed = line.trimmingCharacters(in: .whitespaces)
+                return looksLikePassword(trimmed) ? "••••••" : line
+            }
+            .joined(separator: "\n")
     }
 
     /// Un sol "token" sense espais, amb barreja de classes de caràcters i alta entropia.

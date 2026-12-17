@@ -21,6 +21,8 @@ cp -R Resources/*.lproj "$APP/Contents/Resources/"   # traduccions (ca, en, es)
 
 # Firma ad-hoc: suficient per executar en local.
 # Nota: cada recompilació canvia la identitat i macOS pot demanar de nou el permís d'Accessibilitat.
-codesign --force --sign - "$APP" >/dev/null
+# --options runtime (hardened runtime): impedeix injectar codi dins de Clipo (DYLD_INSERT_LIBRARIES…),
+# important perquè Clipo pot tenir el permís d'Accessibilitat.
+codesign --force --options runtime --sign - "$APP" >/dev/null
 
 echo "✓ $APP llest. Obre'l amb: open $APP"

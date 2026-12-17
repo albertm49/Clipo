@@ -23,6 +23,7 @@ final class HistoryStore {
         fileURL = base.appendingPathComponent("history.json")
         imagesDirectory = base.appendingPathComponent("images", isDirectory: true)
         try? FileManager.default.createDirectory(at: imagesDirectory, withIntermediateDirectories: true)
+        Self.restrictPermissions(base: base, images: imagesDirectory)
         load()
     }
 
@@ -54,6 +55,7 @@ final class HistoryStore {
         let fileName = "\(id.uuidString).png"
         do {
             try png.write(to: imagesDirectory.appendingPathComponent(fileName), options: .atomic)
+            Self.restrictFile(imagesDirectory.appendingPathComponent(fileName))
         } catch {
             NSLog("Clipo: no s'ha pogut desar la imatge: \(error)")
             return nil
@@ -144,6 +146,10 @@ final class HistoryStore {
             guard let text = item.text else { return false }
             return SecretDetector.looksSensitive(text)
         }
+        // El text llegit de les imatges: es tapen els secrets (la imatge es manté).
+        for index in items.indices {
+            if let ocr = items[index].ocrText { items[index].ocrText = SecretDetector.redact(ocr) }
+        }
         scheduleSave()
         return before - items.count
     }
@@ -187,13 +193,30 @@ final class HistoryStore {
         items = newItems.sorted { $0.pinned && !$1.pinned || ($0.pinned == $1.pinned && $0.createdAt > $1.createdAt) }
     }
 
+    /// Només noms generats per Clipo ("<UUID>.png"): un history.json manipulat no pot apuntar fora de images/.
     func imageURL(for item: ClipItem) -> URL? {
-        item.imageFile.map { imagesDirectory.appendingPathComponent($0) }
+        guard let file = item.imageFile,
+              file.range(of: #"^[0-9A-Fa-f-]{36}\.png$"#, options: .regularExpression) != nil else { return nil }
+        return imagesDirectory.appendingPathComponent(file)
+    }
+
+    /// L'historial només el pot llegir el teu usuari: carpetes 700 i fitxers 600.
+    private static func restrictPermissions(base: URL, images: URL) {
+        let fm = FileManager.default
+        for dir in [base, images] { try? fm.setAttributes([.posixPermissions: 0o700], ofItemAtPath: dir.path) }
+        let files = [base.appendingPathComponent("history.json")]
+            + ((try? fm.contentsOfDirectory(at: images, includingPropertiesForKeys: nil)) ?? [])
+        for file in files { try? fm.setAttributes([.posixPermissions: 0o600], ofItemAtPath: file.path) }
+    }
+
+    private static func restrictFile(_ url: URL) {
+        try? FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: url.path)
     }
 
     // MARK: - Persistència
 
     private func removeFiles(for item: ClipItem) {
+        ImageExporter.removeTemporaryFiles(for: item.id) // còpies per arrossegar o enganxar-ne diverses
         guard let url = imageURL(for: item) else { return }
         try? FileManager.default.removeItem(at: url)
         ThumbnailCache.shared.evict(url)
@@ -222,7 +245,10 @@ final class HistoryStore {
     func saveNow() {
         do {
             let data = try JSONEncoder.clipo.encode(items)
-            try data.write(to: fileURL, options: [.atomic, .completeFileProtection])
+            // Nota: .completeFileProtection no fa res en una app de Mac sense sandbox; el que protegeix
+            // l'historial són els permisos (només el teu usuari el pot llegir).
+            try data.write(to: fileURL, options: [.atomic])
+            Self.restrictFile(fileURL)
         } catch {
             NSLog("Clipo: error desant l'historial: \(error)")
         }

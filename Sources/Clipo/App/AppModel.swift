@@ -134,7 +134,7 @@ final class AppModel {
         guard let item = store.item(id), let url = store.imageURL(for: item) else { return }
         Task {
             if let text = await TextRecognizer.recognize(imageAt: url) {
-                store.setOCRText(text, for: id)
+                store.setOCRText(sanitizeOCR(text), for: id)
             }
         }
     }
@@ -147,7 +147,7 @@ final class AppModel {
             for item in pending {
                 guard let url = store.imageURL(for: item) else { continue }
                 if let text = await TextRecognizer.recognize(imageAt: url) {
-                    store.setOCRText(text, for: item.id)
+                    store.setOCRText(sanitizeOCR(text), for: item.id)
                 }
             }
         }
@@ -157,7 +157,7 @@ final class AppModel {
     func copyRecognizedText(of item: ClipItem) async {
         var text = store.item(item.id)?.ocrText
         if text == nil, let url = store.imageURL(for: item) {
-            text = await TextRecognizer.recognize(imageAt: url)
+            text = await TextRecognizer.recognize(imageAt: url).map(sanitizeOCR)
             if let text { store.setOCRText(text, for: item.id) }
         }
         guard let text, !text.isEmpty else {
@@ -170,6 +170,12 @@ final class AppModel {
         store.addText(text, source: ClipSource(name: String(localized: "Text d'una imatge"), bundleID: nil))
         panel?.hide()
         autoPasteIfEnabled()
+    }
+
+    /// El text llegit d'una captura passa pel mateix filtre de secrets que el que copies
+    /// (si està activat): les claus i contrasenyes es tapen amb "••••••".
+    private func sanitizeOCR(_ text: String) -> String {
+        UserDefaults.standard.bool(forKey: Prefs.skipSecrets) ? SecretDetector.redact(text) : text
     }
 
     // MARK: - Cua d'enganxar

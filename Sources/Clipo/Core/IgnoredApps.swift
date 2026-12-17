@@ -13,6 +13,8 @@ enum IgnoredApps {
         IgnoredApp(bundleID: "com.apple.Passwords", name: "Contrasenyes"),
         IgnoredApp(bundleID: "com.apple.keychainaccess", name: "Accés a Clauers"),
         IgnoredApp(bundleID: "com.1password.1password", name: "1Password"),
+        IgnoredApp(bundleID: "com.agilebits.onepassword7", name: "1Password 7"),
+        IgnoredApp(bundleID: "org.keepassxc.keepassxc", name: "KeePassXC"),
         IgnoredApp(bundleID: "com.bitwarden.desktop", name: "Bitwarden"),
     ]
 
