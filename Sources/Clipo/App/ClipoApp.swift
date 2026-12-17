@@ -5,6 +5,12 @@ struct ClipoApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @State private var model = AppModel.shared
 
+    init() {
+        // Abans de mostrar cap text: l'idioma de Clipo (anglès per defecte).
+        AppLanguage.applyAtLaunch()
+        _ = AppLanguage.launchedWith
+    }
+
     var body: some Scene {
         MenuBarExtra {
             MenuBarContent(model: model)

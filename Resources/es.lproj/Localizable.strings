@@ -13,6 +13,7 @@
 "Atura la cua d'enganxar" = "Detener la cola de pegado";
 "Cal aprovar-ho a Configuració del Sistema" = "Hay que aprobarlo en Ajustes del Sistema";
 "Cal el permís d'Accessibilitat" = "Se necesita el permiso de Accesibilidad";
+"Cal tornar a obrir Clipo per canviar l'idioma." = "Hay que volver a abrir Clipo para cambiar el idioma.";
 "Cancel·la" = "Cancelar";
 "Canvia" = "Cambiar";
 "Cap" = "Ninguno";
@@ -84,6 +85,7 @@
 "Fixes: ↑↓ per navegar, ⇧↑↓ per seleccionar-ne diversos, esc per tornar enrere i ⌘1…⌘9 per enganxar directament." = "Fijos: ↑↓ para navegar, ⇧↑↓ para seleccionar varios, esc para volver atrás y ⌘1…⌘9 para pegar directamente.";
 "General" = "General";
 "Historial" = "Historial";
+"Idioma del Mac" = "Idioma del Mac";
 "Ignora" = "Ignorar";
 "Ignora possibles contrasenyes i claus" = "Ignorar posibles contraseñas y claves";
 "Imatge" = "Imagen";
@@ -109,6 +111,7 @@
 "Privadesa" = "Privacidad";
 "Prova amb una altra paraula o mira tot l'historial." = "Prueba con otra palabra o mira todo el historial.";
 "Recents" = "Recientes";
+"Reinicia ara" = "Reiniciar ahora";
 "Reprèn" = "Reanudar";
 "Reprèn la captura" = "Reanudar la captura";
 "Restaura les dreceres per defecte" = "Restaurar los atajos por defecto";

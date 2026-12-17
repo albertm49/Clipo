@@ -13,6 +13,7 @@
 "Atura la cua d'enganxar" = "Stop the paste queue";
 "Cal aprovar-ho a Configuració del Sistema" = "Needs approval in System Settings";
 "Cal el permís d'Accessibilitat" = "Accessibility permission needed";
+"Cal tornar a obrir Clipo per canviar l'idioma." = "Clipo needs to reopen to change the language.";
 "Cancel·la" = "Cancel";
 "Canvia" = "Switch";
 "Cap" = "None";
@@ -84,6 +85,7 @@
 "Fixes: ↑↓ per navegar, ⇧↑↓ per seleccionar-ne diversos, esc per tornar enrere i ⌘1…⌘9 per enganxar directament." = "Fixed: ↑↓ to navigate, ⇧↑↓ to select several, esc to go back and ⌘1…⌘9 to paste directly.";
 "General" = "General";
 "Historial" = "History";
+"Idioma del Mac" = "Mac's language";
 "Ignora" = "Ignore";
 "Ignora possibles contrasenyes i claus" = "Ignore possible passwords and keys";
 "Imatge" = "Image";
@@ -109,6 +111,7 @@
 "Privadesa" = "Privacy";
 "Prova amb una altra paraula o mira tot l'historial." = "Try another word or look through the whole history.";
 "Recents" = "Recent";
+"Reinicia ara" = "Restart now";
 "Reprèn" = "Resume";
 "Reprèn la captura" = "Resume capture";
 "Restaura les dreceres per defecte" = "Restore default shortcuts";

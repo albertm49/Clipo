@@ -37,7 +37,7 @@ Clipo is a small menu bar app that keeps a history of everything you copy: text,
 - **Big preview.** Press ⇥ to see the whole image or text before pasting.
 - **Your shortcuts.** Every action's shortcut can be changed in Settings.
 - **Ignore apps.** Nothing you copy in the apps you choose (your bank, password managers…) is saved.
-- **Speaks your language.** English, Spanish and Catalan, following your Mac's language.
+- **Three languages.** English by default, plus Spanish and Catalan (*Settings → General → Language*).
 - **Works with your iPhone.** Things you copy on your iPhone or iPad arrive through Apple's Universal Clipboard and are saved too, marked as *iPhone o iPad*.
 - **Paste several at once.** Select multiple items with ⇧↑↓, ⌘-click or ⌘A and paste them all together: perfect for five screenshots in a row.
 - **Images, your way.** Paste them, drag them straight into a website or Finder as a `.png`, or save them to Downloads with ⌘S.
@@ -55,7 +55,7 @@ Clipo is a small menu bar app that keeps a history of everything you copy: text,
 
 Prefer to build it yourself? `git clone https://github.com/albertm49/Clipo.git && cd Clipo && ./scripts/install.sh` (needs Xcode or the Command Line Tools).
 
-The interface follows your Mac's language: English, Spanish or Catalan. Built with Swift, SwiftUI and AppKit, with no external dependencies. Released under the [MIT License](LICENSE).
+The interface is in English by default; switch to Spanish, Catalan or your Mac's language in *Settings → General → Language*. Built with Swift, SwiftUI and AppKit, with no external dependencies. Released under the [MIT License](LICENSE).
 
 ---
 
@@ -72,7 +72,7 @@ Prems **⌘⇧V**, tries l'element i el tornes a tenir a punt per enganxar.
 - **Llegeix el text de les captures.** Pots cercar una captura pel que hi diu i copiar-ne el text.
 - **Cua d'enganxar.** Cada ⌘V enganxa el següent element: ideal per omplir formularis.
 - **Tu tries les tecles.** Totes les dreceres es poden canviar.
-- **En el teu idioma.** Català, castellà i anglès, segons l'idioma del Mac.
+- **En el teu idioma.** Anglès per defecte, i també castellà i català.
 - **No acumula.** Esborra sol els elements de més de 2 dies (configurable). El que fixes 📌 es queda.
 
 ## Com funciona
@@ -181,7 +181,7 @@ Des de la icona de la barra de menú → *Configuració…*:
 - **Apps ignorades**: Clipo no desa res del que copiïs en aquestes apps. D'entrada hi ha els gestors de contrasenyes més habituals, i pots afegir-hi qualsevol altra app (la del banc, per exemple)
 - **Dreceres**: canvia la tecla de qualsevol acció
 
-L'idioma de Clipo és el del Mac (català, castellà o anglès). Per triar-ne un altre només per a Clipo: *Configuració del Sistema → General → Idioma i regió → Aplicacions*.
+**Idioma:** Clipo surt en anglès per defecte. Per posar-lo en català o castellà (o que segueixi l'idioma del Mac): *Settings → General → Language · Idioma*, i després *Reinicia ara*.
 
 ## Instal·lació
 

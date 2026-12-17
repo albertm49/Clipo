@@ -37,6 +37,7 @@ private struct GeneralSettings: View {
     @AppStorage(Prefs.maxItems) private var maxItems = 100
     @AppStorage(Prefs.autoPaste) private var autoPaste = false
     @AppStorage(Prefs.retentionDays) private var retentionDays = 2
+    @State private var language = AppLanguage.current
 
     @State private var axTrusted = PasteService.isAccessibilityTrusted
     @State private var launchAtLogin = LoginItem.isEnabled
@@ -64,6 +65,27 @@ private struct GeneralSettings: View {
                 }
 
                 Toggle("Captura el porta-retalls", isOn: $model.captureEnabled)
+            }
+
+            Section {
+                // "Language" sempre en anglès i amb els noms dels idiomes en el seu idioma:
+                // així es troba encara que l'app estigui en un idioma que no entens.
+                Picker(selection: $language) {
+                    ForEach(AppLanguage.allCases) { Text(verbatim: $0.nativeName).tag($0) }
+                } label: {
+                    Text(verbatim: "Language · Idioma")
+                }
+                .onChange(of: language) { _, new in AppLanguage.select(new) }
+
+                if language != AppLanguage.launchedWith {
+                    HStack {
+                        Label("Cal tornar a obrir Clipo per canviar l'idioma.", systemImage: "arrow.clockwise")
+                            .foregroundStyle(.secondary)
+                        Spacer()
+                        Button("Reinicia ara") { AppLanguage.relaunch() }
+                    }
+                    .font(.callout)
+                }
             }
 
             Section("Historial") {

@@ -10,6 +10,8 @@ enum Prefs {
     static let retentionDays = "retentionDays"
     /// Llista d'apps ignorades (JSON de [IgnoredApp]).
     static let ignoredApps = "ignoredApps"
+    /// Idioma de la interfície (vegeu AppLanguage). Per defecte, anglès.
+    static let appLanguage = "appLanguage"
 
     static let maxItemsOptions = [25, 50, 100, 200, 500]
     static let retentionDaysOptions = [1, 2, 7, 30, 0]
