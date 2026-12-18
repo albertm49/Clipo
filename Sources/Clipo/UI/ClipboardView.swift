@@ -52,6 +52,17 @@ struct ClipboardView: View {
             CaptureStatusButton(isOn: model.captureEnabled) {
                 model.captureEnabled.toggle()
             }
+
+            Button { SettingsWindow.show() } label: {
+                Image(systemName: "gearshape")
+                    .font(.system(size: 15, weight: .medium))
+                    .foregroundStyle(.secondary)
+                    .frame(width: 28, height: 28)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .help("Configuració (⌘,)")
+            .accessibilityLabel("Configuració")
         }
         .padding(.horizontal, 16)
         .frame(height: 54)

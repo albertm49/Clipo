@@ -140,6 +140,7 @@ final class PanelController: NSObject, NSWindowDelegate {
         guard flags == .command, let chars = event.charactersIgnoringModifiers?.lowercased() else { return false }
         switch chars {
         case "w": hide(); return true
+        case ",": SettingsWindow.show(); return true
         case _ where chars.count == 1 && ("1"..."9").contains(chars):
             viewModel.activate(index: Int(chars)! - 1)
             return true

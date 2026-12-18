@@ -25,7 +25,6 @@ struct SettingsView: View {
                 .tag(Tab.privacy)
         }
         .frame(width: 500)
-        .onAppear { NSApp.activate() } // app de barra de menú: porta la finestra al davant
     }
 }
 

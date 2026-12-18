@@ -28,7 +28,7 @@ struct MenuBarContent: View {
         Divider()
         Button("Com funciona…") { Welcome.show(model: model) }
         Button("Neteja l'historial…") { model.confirmClearHistory() }
-        SettingsLink { Text("Configuració…") }
+        Button("Configuració…") { SettingsWindow.show() }
             .keyboardShortcut(",")
 
         Divider()
